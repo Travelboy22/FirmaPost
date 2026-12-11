@@ -6,7 +6,7 @@
 - gui/letter.png: the sheet the letter screen draws on.
 - gui/sprites/window.png: nine-slice window behind the mailbox naming screen.
 - item/letter.png, item/parcel.png: 16x16 item icons.
-(firmapost_logo.png is the CurseForge logo scaled to 128 px; small_logo() is an older draft, not called.)
+(firmapost_logo.png is the CurseForge logo scaled to 128 px, made separately.)
 """
 import colorsys
 import os
@@ -116,15 +116,6 @@ def parcel_item():
     d.line((5, 1, 7, 7), fill=twine)
     d.line((10, 1, 8, 7), fill=twine)
     im.save(out("item/parcel.png"))
-
-
-def small_logo():
-    letter = Image.open(out("item/letter.png"))
-    parcel = Image.open(out("item/parcel.png"))
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    im.paste(parcel.resize((80, 80), Image.NEAREST), (8, 36))
-    im.alpha_composite(letter.resize((72, 72), Image.NEAREST), (52, 8))
-    im.save(os.path.join(ROOT, "firmapost_logo.png"))
 
 
 if __name__ == "__main__":
