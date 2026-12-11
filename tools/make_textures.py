@@ -6,7 +6,7 @@
 - gui/letter.png: the sheet the letter screen draws on.
 - gui/sprites/window.png: nine-slice window behind the mailbox naming screen.
 - item/letter.png, item/parcel.png: 16x16 item icons.
-- firmapost_logo.png: small logo for the mod list.
+(firmapost_logo.png is the CurseForge logo scaled to 128 px; small_logo() is an older draft, not called.)
 """
 import colorsys
 import os
@@ -133,5 +133,4 @@ if __name__ == "__main__":
     window_sprite()
     letter_item()
     parcel_item()
-    small_logo()
     print("textures written")

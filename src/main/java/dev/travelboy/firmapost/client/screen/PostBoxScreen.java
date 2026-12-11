@@ -107,6 +107,10 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu> {
             protected boolean scrollbarVisible() {
                 return false;
             }
+
+            /** No "0/300" counter: it would draw over the panel below the message box. */
+            @Override
+            protected void renderDecorations(GuiGraphics graphics) {}
         });
         this.messageBox.setCharacterLimit(Math.max(1, FPConfig.MAX_MESSAGE_LENGTH.get()));
         this.messageBox.setValueListener(s -> this.message = s);

@@ -30,6 +30,7 @@ import org.apache.commons.lang3.mutable.MutableObject;
 import org.apache.commons.lang3.tuple.Pair;
 
 import dev.travelboy.firmapost.FPConfig;
+import dev.travelboy.firmapost.api.FPSettings;
 import dev.travelboy.firmapost.FirmaPost;
 import dev.travelboy.firmapost.blockentity.MailboxBlockEntity;
 
@@ -86,15 +87,41 @@ public class DeliveryService extends SavedData {
         this.mailboxes.forEach((uuid, mailbox) -> mailbox.tick());
     }
 
-    /** Queues a letter or parcel for the mailbox with this id. */
+    /** Overworld game time, the clock delivery times are measured on. */
+    public long now() {
+        ServerLevel overworld = this.server.overworld();
+        return overworld.getGameTime();
+    }
+
+    /** Queues a letter or parcel for the mailbox with this id, due now. */
     public DeliveryResult sendMail(UUID id, ItemStack stack) {
+        return this.sendMail(id, stack, 0);
+    }
+
+    /** Queues a letter or parcel for the mailbox with this id, due after delayTicks (capped at the max delay). */
+    public DeliveryResult sendMail(UUID id, ItemStack stack, int delayTicks) {
         Mailbox mailbox = this.mailboxes.get(id);
         if (mailbox == null) return DeliveryResult.fail("delivery.unknown_mailbox");
-        if (mailbox.queue().size() >= FPConfig.MAIL_QUEUE_SIZE.get()) return DeliveryResult.fail("delivery.queue_full");
+        if (mailbox.queue().size() >= FPSettings.mailQueueSize()) return DeliveryResult.fail("delivery.queue_full");
         if (!isDeliverableDimension(mailbox.levelKey())) return DeliveryResult.fail("delivery.undeliverable_dimension");
-        mailbox.queue().offer(stack);
+        int delay = Math.max(0, Math.min(delayTicks, FPSettings.maxDelayTicks()));
+        mailbox.queue().offer(new Mailbox.Delivery(stack, this.now() + delay));
         this.setDirty();
-        return DeliveryResult.success("delivery.sent");
+        return DeliveryResult.success(delay > 0 ? "delivery.sent_delayed" : "delivery.sent");
+    }
+
+    /**
+     * Delivery time for mail from {@code fromLevel}/{@code from} to this mailbox under the current settings:
+     * the base delay plus either the per-block distance part or, across dimensions, the cross-dimension delay.
+     */
+    public static int deliveryTicks(ResourceKey<Level> fromLevel, BlockPos from, Mailbox to) {
+        double ticks = FPSettings.deliveryDelayTicks();
+        if (fromLevel.equals(to.levelKey())) {
+            ticks += FPSettings.delayTicksPerBlock() * Math.sqrt(from.distSqr(to.pos()));
+        } else {
+            ticks += FPSettings.crossDimensionDelayTicks();
+        }
+        return (int) Math.min(Math.round(ticks), FPSettings.maxDelayTicks());
     }
 
     void removeMailbox(Mailbox mailbox) {
@@ -136,7 +163,7 @@ public class DeliveryService extends SavedData {
 
     public boolean canCreateMailbox(Player player) {
         long count = this.mailboxes.values().stream().filter(box -> player.getUUID().equals(box.owner().getValue())).count();
-        return FPConfig.MAX_MAILBOXES_PER_PLAYER.get() > count;
+        return FPSettings.maxMailboxesPerPlayer() > count;
     }
 
     public static boolean isDeliverableDimension(Level level) {

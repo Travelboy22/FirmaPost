@@ -26,6 +26,9 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.travelboy.firmapost.FirmaPost;
+import dev.travelboy.firmapost.api.FPSettings;
+import dev.travelboy.firmapost.api.FirmaPostAPI;
+import dev.travelboy.firmapost.api.MailItemCheckEvent;
 import dev.travelboy.firmapost.api.MailSentEvent;
 import dev.travelboy.firmapost.block.MailboxBlock;
 import dev.travelboy.firmapost.block.RotatedBlock;
@@ -269,5 +272,109 @@ public class PostGameTests {
         h.setBlock(MAILBOX, state);
         h.assertBlockProperty(MAILBOX, RotatedBlock.FACING, Direction.EAST);
         h.succeed();
+    }
+
+    @GameTest(template = T, timeoutTicks = 200)
+    public static void delayedMailWaitsUntilDue(GameTestHelper h) {
+        MailboxBlockEntity mailbox = placeMailbox(h, MAILBOX);
+        DeliveryService service = DeliveryService.get(h.getLevel().getServer()).orElseThrow();
+        DeliveryResult r = service.sendMail(id(mailbox), LetterItem.create("later", "a"), 60);
+        h.assertTrue(r.success() && r.message().endsWith("sent_delayed"), "accepted as delayed");
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(mailbox.getItem(0).isEmpty(), "not there before it is due");
+            h.assertBlockProperty(MAILBOX, MailboxBlock.HAS_MAIL, false);
+        });
+        h.runAfterDelay(75, () -> {
+            h.assertTrue(mailbox.getItem(0).is(FPItems.LETTER.get()), "arrived once due");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = T)
+    public static void delayQueueSurvivesSaving(GameTestHelper h) {
+        MailboxBlockEntity mailbox = placeMailbox(h, MAILBOX);
+        DeliveryService service = DeliveryService.get(h.getLevel().getServer()).orElseThrow();
+        service.sendMail(id(mailbox), LetterItem.create("saved", "a"), 5000);
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        mailbox.getMailbox().writeQueue(tag, h.getLevel().registryAccess());
+        var queue = Mailbox.readQueue(tag, h.getLevel().registryAccess());
+        h.assertTrue(queue.size() == 1, "one waiting");
+        var d = queue.peek();
+        h.assertTrue(d.stack().is(FPItems.LETTER.get()), "letter kept");
+        h.assertTrue(d.arriveAt() >= service.now() + 4990, "arrival time kept");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void delaySettingsAndDistance(GameTestHelper h) {
+        MailboxBlockEntity mailbox = placeMailbox(h, MAILBOX);
+        Mailbox target = mailbox.getMailbox();
+        try {
+            h.assertTrue(DeliveryService.deliveryTicks(h.getLevel().dimension(), target.pos(), target) == 0, "instant by default");
+            FirmaPostAPI.setDeliveryDelay(100);
+            FirmaPostAPI.setDelayPerBlock(2.0);
+            int ticks = DeliveryService.deliveryTicks(h.getLevel().dimension(), target.pos().offset(30, 0, 40), target);
+            h.assertTrue(ticks == 200, "100 + 2 x 50 blocks, got " + ticks);
+            FirmaPostAPI.setCrossDimensionDelay(7);
+            int other = DeliveryService.deliveryTicks(net.minecraft.world.level.Level.NETHER, target.pos(), target);
+            h.assertTrue(other == 107, "base + cross-dimension, got " + other);
+            FirmaPostAPI.setMaxDelay(150);
+            h.assertTrue(DeliveryService.deliveryTicks(h.getLevel().dimension(), target.pos().offset(30, 0, 40), target) == 150, "capped");
+            FirmaPostAPI.setInstant();
+            h.assertTrue(DeliveryService.deliveryTicks(h.getLevel().dimension(), target.pos().offset(30, 0, 40), target) == 0, "instant again");
+        } finally {
+            FPSettings.resetAll();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void runtimeBanAndAllow(GameTestHelper h) {
+        try {
+            h.assertFalse(MailHelper.isBannedItem(new ItemStack(Items.DIAMOND)), "diamond allowed by default");
+            FirmaPostAPI.banItem("minecraft:diamond");
+            h.assertTrue(MailHelper.isBannedItem(new ItemStack(Items.DIAMOND)), "diamond banned by script");
+            h.assertTrue(MailHelper.isBannedItem(new ItemStack(Items.SHULKER_BOX)), "shulker banned by rule");
+            FirmaPostAPI.allowItem("minecraft:shulker_box");
+            h.assertFalse(MailHelper.isBannedItem(new ItemStack(Items.SHULKER_BOX)), "script allow wins");
+        } finally {
+            FPSettings.resetAll();
+        }
+        h.assertFalse(MailHelper.isBannedItem(new ItemStack(Items.DIAMOND)), "reset clears bans");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void itemCheckEventRefuses(GameTestHelper h) {
+        MailboxBlockEntity mailbox = placeMailbox(h, MAILBOX);
+        ServerPlayer p = player(h);
+        PostBoxMenu menu = openPostBox(h, p);
+        menu.getContainer().setItem(0, new ItemStack(Items.FLINT, 3));
+        menu.getContainer().setItem(PostBoxBlockEntity.STATIONERY_SLOT, new ItemStack(item("tfc:burlap_cloth")));
+        java.util.function.Consumer<MailItemCheckEvent> listener = e -> {
+            if (e.getStack().is(Items.FLINT)) e.setAllowed(false);
+        };
+        NeoForge.EVENT_BUS.addListener(listener);
+        DeliveryResult r;
+        try {
+            r = ServerHandler.trySend(p, menu, new FPNetwork.SendMail(id(mailbox), ""));
+        } finally {
+            NeoForge.EVENT_BUS.unregister(listener);
+        }
+        h.assertFalse(r.success(), "refused by the event");
+        h.assertTrue(menu.getContainer().getItem(0).getCount() == 3, "flint kept");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void apiSendsToPlayer(GameTestHelper h) {
+        MailboxBlockEntity mailbox = placeMailbox(h, MAILBOX);
+        UUID owner = UUID.fromString("5b9a3c1e-0000-4000-8000-0000000000aa");
+        mailbox.getMailbox().setOwner(owner);
+        boolean sent = FirmaPostAPI.sendToPlayer(h.getLevel().getServer(), owner,
+            FirmaPostAPI.parcel(java.util.List.of(new ItemStack(Items.BREAD, 3)), "Reward", "The Governor"), 0);
+        h.assertTrue(sent, "sent to the owner's mailbox");
+        h.assertFalse(FirmaPostAPI.sendToPlayer(h.getLevel().getServer(), UUID.randomUUID(), FirmaPostAPI.letter("x", null), 0), "no mailbox, not sent");
+        h.succeedWhen(() -> h.assertTrue(mailbox.getItem(0).is(FPItems.PARCEL.get()), "parcel delivered"));
     }
 }

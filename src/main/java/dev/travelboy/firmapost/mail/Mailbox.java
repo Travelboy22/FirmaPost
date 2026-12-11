@@ -1,6 +1,7 @@
 package dev.travelboy.firmapost.mail;
 
 import java.util.ArrayDeque;
+import java.util.Iterator;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.UUID;
@@ -17,19 +18,22 @@ import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.NeoForge;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableObject;
 
+import dev.travelboy.firmapost.api.MailDeliveredEvent;
 import dev.travelboy.firmapost.blockentity.MailboxBlockEntity;
 
 /**
- * The delivery service's record of one placed mailbox: where it is, who owns it, its name and the mail waiting
- * to go into it. Mail is queued here first and moved into the block's inventory by {@link #tick()} once the chunk
- * is loaded and there is room, so mail sent to a far-away or full mailbox is not lost.
+ * The delivery service's record of one placed mailbox: where it is, who owns it, its name and the mail on its way
+ * to it. Mail is queued here with an arrival time (overworld game time) and moved into the block's inventory by
+ * {@link #tick()} once it is due, the chunk is loaded and there is room, so mail sent to a far-away or full mailbox
+ * is not lost. Instant mail simply has an arrival time of "now".
  * From Mighty Mail by MrCrayfish (MIT).
  */
 public record Mailbox(UUID id, ResourceKey<Level> levelKey, BlockPos pos, MutableObject<UUID> owner,
-                      MutableObject<String> customName, Queue<ItemStack> queue, MutableBoolean removed,
+                      MutableObject<String> customName, Queue<Delivery> queue, MutableBoolean removed,
                       DeliveryService service) implements IMailbox {
     public static final int MAX_NAME_LENGTH = 32;
 
@@ -64,9 +68,16 @@ public record Mailbox(UUID id, ResourceKey<Level> levelKey, BlockPos pos, Mutabl
                 return;
             }
             if (this.queue.isEmpty()) return;
-            if (be.deliverItem(this.queue.peek())) {
-                this.queue.remove();
-                this.service.setDirty();
+            long now = this.service.now();
+            for (Iterator<Delivery> it = this.queue.iterator(); it.hasNext(); ) {
+                Delivery d = it.next();
+                if (d.arriveAt() > now) continue;
+                if (be.deliverItem(d.stack().copy())) {
+                    it.remove();
+                    this.service.setDirty();
+                    NeoForge.EVENT_BUS.post(new MailDeliveredEvent(level, this.pos, this.id, this.owner.getValue(), d.stack().copy()));
+                }
+                return; // at most one item per mailbox per tick
             }
         } else {
             this.remove();
@@ -82,27 +93,36 @@ public record Mailbox(UUID id, ResourceKey<Level> levelKey, BlockPos pos, Mutabl
 
     public void writeQueue(CompoundTag tag, HolderLookup.Provider provider) {
         ListTag list = new ListTag();
-        this.queue.forEach(stack -> list.add(stack.save(provider)));
+        this.queue.forEach(d -> {
+            CompoundTag t = new CompoundTag();
+            t.put("Item", d.stack().save(provider));
+            t.putLong("ArriveAt", d.arriveAt());
+            list.add(t);
+        });
         tag.put("Queue", list);
     }
 
-    public static Queue<ItemStack> readQueue(CompoundTag tag, HolderLookup.Provider provider) {
-        Queue<ItemStack> queue = new ArrayDeque<>();
+    public static Queue<Delivery> readQueue(CompoundTag tag, HolderLookup.Provider provider) {
+        Queue<Delivery> queue = new ArrayDeque<>();
         if (tag.contains("Queue", Tag.TAG_LIST)) {
             tag.getList("Queue", Tag.TAG_COMPOUND).forEach(t -> {
-                ItemStack stack = ItemStack.parseOptional(provider, (CompoundTag) t);
-                if (!stack.isEmpty()) queue.offer(stack);
+                CompoundTag c = (CompoundTag) t;
+                ItemStack stack = ItemStack.parseOptional(provider, c.getCompound("Item"));
+                if (!stack.isEmpty()) queue.offer(new Delivery(stack, c.getLong("ArriveAt")));
             });
         }
         return queue;
     }
+
+    /** One letter or parcel on its way, due at {@code arriveAt} (overworld game time). */
+    public record Delivery(ItemStack stack, long arriveAt) {}
 
     /** Drops all queued mail where the mailbox stood, so nothing is lost when it is broken. */
     void spawnQueueIntoLevel() {
         ServerLevel level = this.service.getServer().getLevel(this.levelKey);
         if (level != null) {
             while (!this.queue.isEmpty()) {
-                Containers.dropItemStack(level, this.pos.getX(), this.pos.getY(), this.pos.getZ(), this.queue.poll());
+                Containers.dropItemStack(level, this.pos.getX(), this.pos.getY(), this.pos.getZ(), this.queue.poll().stack());
             }
             this.service.setDirty();
         }

@@ -21,6 +21,10 @@ public final class FPConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ALLOWED_DIMENSIONS;
     public static final ModConfigSpec.BooleanValue REQUIRE_STATIONERY;
     public static final ModConfigSpec.IntValue MAX_MESSAGE_LENGTH;
+    public static final ModConfigSpec.IntValue DELIVERY_DELAY_TICKS;
+    public static final ModConfigSpec.DoubleValue DELAY_TICKS_PER_BLOCK;
+    public static final ModConfigSpec.IntValue MAX_DELAY_TICKS;
+    public static final ModConfigSpec.IntValue CROSS_DIMENSION_DELAY_TICKS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -45,6 +49,18 @@ public final class FPConfig {
             .define("requireStationery", true);
         MAX_MESSAGE_LENGTH = b.comment("Most characters in a letter or parcel note. Default 300. Range 0 to 1000.")
             .defineInRange("maxMessageLength", 300, 0, 1000);
+        b.pop();
+
+        b.comment("Delivery time. All zero (the default) means mail arrives at once. KubeJS can change these at runtime",
+            "(FirmaPost.setDeliveryDelay and friends) or per letter (FirmaPostEvents.mailSent, event.setDelayTicks).").push("delivery");
+        DELIVERY_DELAY_TICKS = b.comment("Ticks every letter or parcel takes, however near. 20 ticks is one second, 24000 one Minecraft day. Default 0. Range 0 to 10000000.")
+            .defineInRange("deliveryDelayTicks", 0, 0, 10_000_000);
+        DELAY_TICKS_PER_BLOCK = b.comment("Extra ticks per block between the post box and the mailbox (straight line, same dimension). 0.5 means 1000 blocks take 25 seconds more. Default 0.0. Range 0.0 to 1000.0.")
+            .defineInRange("delayTicksPerBlock", 0.0, 0.0, 1000.0);
+        CROSS_DIMENSION_DELAY_TICKS = b.comment("Extra ticks when the mailbox is in another dimension (used instead of the distance part). Default 0. Range 0 to 10000000.")
+            .defineInRange("crossDimensionDelayTicks", 0, 0, 10_000_000);
+        MAX_DELAY_TICKS = b.comment("Longest any delivery can take, in ticks. Default 240000 (ten days). Range 0 to 10000000.")
+            .defineInRange("maxDelayTicks", 240_000, 0, 10_000_000);
         b.pop();
 
         SERVER_SPEC = b.build();

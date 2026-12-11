@@ -47,9 +47,37 @@ COPPER = "tfc:block/metal/smooth/copper"
 SLOT = "minecraft:block/coal_block"
 
 
+def _fit(lo, hi):
+    """Keeps a UV span inside 0..16: parts of a model above or beside the block would otherwise sample the
+    neighbouring sprite in the texture atlas."""
+    if hi - lo >= 16:
+        return 0, 16
+    if lo < 0:
+        return 0, hi - lo
+    if hi > 16:
+        return 16 - (hi - lo), 16
+    return lo, hi
+
+
+def _uv(face, frm, to):
+    x1, y1, z1 = frm
+    x2, y2, z2 = to
+    u, v = {
+        "north": ((16 - x2, 16 - x1), (16 - y2, 16 - y1)),
+        "south": ((x1, x2), (16 - y2, 16 - y1)),
+        "east": ((16 - z2, 16 - z1), (16 - y2, 16 - y1)),
+        "west": ((z1, z2), (16 - y2, 16 - y1)),
+        "up": ((x1, x2), (z1, z2)),
+        "down": ((x1, x2), (16 - z2, 16 - z1)),
+    }[face]
+    u, v = _fit(*u), _fit(*v)
+    return [u[0], v[0], u[1], v[1]]
+
+
 def cube(frm, to, tex, faces="nsewud"):
     names = {"n": "north", "s": "south", "e": "east", "w": "west", "u": "up", "d": "down"}
-    return {"from": frm, "to": to, "faces": {names[c]: {"texture": tex} for c in faces}}
+    return {"from": frm, "to": to,
+            "faces": {names[c]: {"uv": _uv(names[c], frm, to), "texture": tex} for c in faces}}
 
 
 DISPLAY = {
@@ -146,6 +174,7 @@ lang = {
     "gui.firmapost.delivery.queue_full": "That mailbox is too full to take more",
     "gui.firmapost.delivery.undeliverable_dimension": "Mail cannot reach that mailbox",
     "gui.firmapost.delivery.sent": "Sent!",
+    "gui.firmapost.delivery.sent_delayed": "Sent! The courier is on the way",
     "gui.firmapost.delivery.nothing_to_send": "Write a message or add items first",
     "gui.firmapost.delivery.banned_item": "Something here cannot be posted",
     "gui.firmapost.delivery.needs_paper": "A letter needs paper in the side slot",

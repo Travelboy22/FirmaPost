@@ -32,21 +32,26 @@ public class LetterScreen extends Screen {
     protected void init() {
         this.lines = this.font.split(Component.literal(this.info.message().orElse("")), TEXT_WIDTH);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose())
-            .pos((this.width - 98) / 2, (this.height + HEIGHT) / 2 + 4).size(98, 20).build());
+            .pos((this.width - 98) / 2, this.top() + HEIGHT + 4).size(98, 20).build());
+    }
+
+    /** Top of the page; the page and the button under it are centred together so both fit on small screens. */
+    private int top() {
+        return Math.max(2, (this.height - HEIGHT - 24) / 2);
     }
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(PAPER, (this.width - WIDTH) / 2, (this.height - HEIGHT) / 2, 0, 0, WIDTH, HEIGHT, 256, 256);
+        graphics.blit(PAPER, (this.width - WIDTH) / 2, this.top(), 0, 0, WIDTH, HEIGHT, 256, 256);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         int x = (this.width - TEXT_WIDTH) / 2;
-        int y = (this.height - HEIGHT) / 2 + 14;
-        int bottom = (this.height + HEIGHT) / 2 - 26;
+        int y = this.top() + 14;
+        int bottom = this.top() + HEIGHT - 26;
         for (FormattedCharSequence line : this.lines) {
             if (y > bottom - 9) break;
             graphics.drawString(this.font, line, x, y, 0x3B2A1A, false);

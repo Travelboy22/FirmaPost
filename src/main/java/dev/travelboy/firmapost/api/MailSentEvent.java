@@ -11,7 +11,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Posted on {@code NeoForge.EVENT_BUS} (server side) when a player sends a letter or parcel from a post box, after
  * the checks pass and before anything is used up. Cancel it to stop the send (nothing is taken; the player sees
- * "The post refused this"). {@link #setMail} replaces what is delivered.
+ * "The post refused this"). {@link #setMail} replaces what is delivered and {@link #setDelayTicks} sets how long
+ * it takes. In KubeJS: {@code FirmaPostEvents.mailSent(e => ...)}, or NativeEvents as below.
  *
  * <p>KubeJS (server script):
  * <pre>{@code
@@ -27,8 +28,10 @@ public class MailSentEvent extends Event implements ICancellableEvent {
     @Nullable private final UUID recipient;
     private final String recipientName;
     private ItemStack mail;
+    private int delayTicks;
 
-    public MailSentEvent(ServerPlayer sender, UUID mailboxId, @Nullable UUID recipient, String recipientName, ItemStack mail) {
+    public MailSentEvent(ServerPlayer sender, UUID mailboxId, @Nullable UUID recipient, String recipientName, ItemStack mail, int delayTicks) {
+        this.delayTicks = delayTicks;
         this.sender = sender;
         this.mailboxId = mailboxId;
         this.recipient = recipient;
@@ -46,5 +49,8 @@ public class MailSentEvent extends Event implements ICancellableEvent {
     /** The letter or parcel about to be delivered. */
     public ItemStack getMail() { return mail; }
     public void setMail(ItemStack mail) { this.mail = mail; }
+    /** Ticks until it arrives, worked out from the delivery settings and distance. 0 is instant. */
+    public int getDelayTicks() { return delayTicks; }
+    public void setDelayTicks(int ticks) { this.delayTicks = Math.max(0, ticks); }
     public boolean isParcel() { return !mail.isEmpty() && mail.getItem() instanceof dev.travelboy.firmapost.item.ParcelItem; }
 }

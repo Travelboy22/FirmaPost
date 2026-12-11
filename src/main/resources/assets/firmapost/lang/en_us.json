@@ -33,6 +33,7 @@
   "gui.firmapost.delivery.queue_full": "That mailbox is too full to take more",
   "gui.firmapost.delivery.undeliverable_dimension": "Mail cannot reach that mailbox",
   "gui.firmapost.delivery.sent": "Sent!",
+  "gui.firmapost.delivery.sent_delayed": "Sent! The courier is on the way",
   "gui.firmapost.delivery.nothing_to_send": "Write a message or add items first",
   "gui.firmapost.delivery.banned_item": "Something here cannot be posted",
   "gui.firmapost.delivery.needs_paper": "A letter needs paper in the side slot",

@@ -31,7 +31,11 @@ dependencies {
     // Patchouli: TFC needs it; our pages are added to TFC's field guide.
     implementation "maven.modrinth:patchouli:${patchouli_version}"
 
-    // Testing the KubeJS events in the dev client: gradlew runClient -PwithKubeJS
+    // KubeJS and Rhino: optional integration (compat/kubejs, loaded by KubeJS through kubejs.plugins.txt), compile-only
+    compileOnly "maven.modrinth:kubejs:${kubejs_version}"
+    compileOnly "maven.modrinth:rhino:${rhino_version}"
+
+    // Testing the KubeJS integration in the dev client: gradlew runClient -PwithKubeJS
     if (project.hasProperty('withKubeJS')) {
         runtimeOnly "maven.modrinth:kubejs:${kubejs_version}"
         runtimeOnly "maven.modrinth:rhino:${rhino_version}"

@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -31,6 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import dev.travelboy.firmapost.FirmaPost;
+import dev.travelboy.firmapost.api.FPSettings;
 import dev.travelboy.firmapost.blockentity.MailboxBlockEntity;
 import dev.travelboy.firmapost.client.ClientHooks;
 import dev.travelboy.firmapost.mail.DeliveryService;
@@ -95,6 +98,27 @@ public class MailboxBlock extends RotatedBlock {
         return RenderShape.MODEL;
     }
 
+    /**
+     * Refuses placement past the owner's mailbox limit or in a dimension without post. Checked here rather than in
+     * an item so mailbox blocks added by KubeJS (plain block items) follow the same rules.
+     */
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        if (context.getPlayer() instanceof ServerPlayer player) {
+            if (!DeliveryService.isDeliverableDimension(context.getLevel())) {
+                player.sendSystemMessage(Component.translatable(FirmaPost.key("gui", "invalid_dimension")), true);
+                return null;
+            }
+            DeliveryService service = DeliveryService.get(player.server).orElse(null);
+            if (service == null) return null;
+            if (!service.canCreateMailbox(player)) {
+                player.sendSystemMessage(Component.translatable(FirmaPost.key("gui", "mailbox_limit"), FPSettings.maxMailboxesPerPlayer()), true);
+                return null;
+            }
+        }
+        return super.getStateForPlacement(context);
+    }
+
     /** The placer owns the mailbox and gets one chance to name it. */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity entity, ItemStack stack) {
@@ -125,7 +149,7 @@ public class MailboxBlock extends RotatedBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MailboxBlockEntity be) {
             if (!DeliveryService.isDeliverableDimension(level)) {
-                ((ServerPlayer) player).sendSystemMessage(net.minecraft.network.chat.Component.translatable(FirmaPost.key("gui", "invalid_mailbox")), true);
+                ((ServerPlayer) player).sendSystemMessage(Component.translatable(FirmaPost.key("gui", "invalid_mailbox")), true);
                 return InteractionResult.SUCCESS;
             }
             if (state.getValue(HAS_MAIL)) level.setBlock(pos, state.setValue(HAS_MAIL, false), Block.UPDATE_ALL);

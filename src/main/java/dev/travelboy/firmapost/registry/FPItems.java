@@ -10,7 +10,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.travelboy.firmapost.FirmaPost;
 import dev.travelboy.firmapost.item.LetterItem;
-import dev.travelboy.firmapost.item.MailboxItem;
 import dev.travelboy.firmapost.item.ParcelItem;
 
 /** Block items for every box, plus the two pieces of mail. */
@@ -24,7 +23,7 @@ public final class FPItems {
 
     static {
         FPBlocks.MAILBOXES.forEach((wood, block) ->
-            BOX_ITEMS.add(ITEMS.register(block.getId().getPath(), () -> new MailboxItem(block.get(), new Item.Properties()))));
+            BOX_ITEMS.add(ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()))));
         FPBlocks.POST_BOXES.forEach((wood, block) ->
             BOX_ITEMS.add(ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()))));
     }

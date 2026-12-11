@@ -3,7 +3,6 @@ package dev.travelboy.firmapost.registry;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -33,14 +32,6 @@ public final class FPBlocks {
 
     private static BlockBehaviour.Properties props() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion();
-    }
-
-    public static Block[] allMailboxes() {
-        return MAILBOXES.values().stream().map(DeferredBlock::get).toArray(Block[]::new);
-    }
-
-    public static Block[] allPostBoxes() {
-        return POST_BOXES.values().stream().map(DeferredBlock::get).toArray(Block[]::new);
     }
 
     private FPBlocks() {}

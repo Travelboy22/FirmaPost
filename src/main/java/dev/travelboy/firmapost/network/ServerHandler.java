@@ -9,9 +9,10 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import dev.travelboy.firmapost.FPConfig;
 import dev.travelboy.firmapost.FPTags;
 import dev.travelboy.firmapost.FirmaPost;
+import dev.travelboy.firmapost.api.FPSettings;
+import dev.travelboy.firmapost.api.MailItemCheckEvent;
 import dev.travelboy.firmapost.api.MailSentEvent;
 import dev.travelboy.firmapost.blockentity.PostBoxBlockEntity;
 import dev.travelboy.firmapost.inventory.PostBoxMenu;
@@ -38,17 +39,21 @@ public final class ServerHandler {
     public static DeliveryResult trySend(ServerPlayer player, PostBoxMenu menu, FPNetwork.SendMail packet) {
         Container box = menu.getContainer();
         String message = packet.message().strip();
-        if (message.length() > FPConfig.MAX_MESSAGE_LENGTH.get()) message = message.substring(0, FPConfig.MAX_MESSAGE_LENGTH.get());
+        int maxLength = FPSettings.maxMessageLength();
+        if (message.length() > maxLength) message = message.substring(0, maxLength);
         boolean parcel = menu.hasMailItems();
         if (!parcel && message.isEmpty()) return DeliveryResult.fail("delivery.nothing_to_send");
 
         for (int i = 0; i < PostBoxBlockEntity.MAIL_SLOTS; i++) {
             ItemStack stack = box.getItem(i);
-            if (!stack.isEmpty() && MailHelper.isBannedItem(stack)) return DeliveryResult.fail("delivery.banned_item");
+            if (stack.isEmpty()) continue;
+            boolean allowed = !MailHelper.isBannedItem(stack);
+            allowed = NeoForge.EVENT_BUS.post(new MailItemCheckEvent(player, stack, allowed)).isAllowed();
+            if (!allowed) return DeliveryResult.fail("delivery.banned_item");
         }
 
         ItemStack stationery = box.getItem(PostBoxBlockEntity.STATIONERY_SLOT);
-        boolean needStationery = FPConfig.REQUIRE_STATIONERY.get();
+        boolean needStationery = FPSettings.requireStationery();
         if (needStationery && !stationery.is(parcel ? FPTags.PARCEL_WRAPPING : FPTags.LETTER_PAPER)) {
             return DeliveryResult.fail(parcel ? "delivery.needs_wrapping" : "delivery.needs_paper");
         }
@@ -69,11 +74,12 @@ public final class ServerHandler {
             mail = LetterItem.create(note, sender);
         }
 
+        int delay = DeliveryService.deliveryTicks(player.level().dimension(), player.blockPosition(), target);
         MailSentEvent event = NeoForge.EVENT_BUS.post(new MailSentEvent(player, target.id(), target.owner().getValue(),
-            target.getCustomName().orElse(""), mail));
+            target.getCustomName().orElse(""), mail, delay));
         if (event.isCanceled() || event.getMail().isEmpty()) return DeliveryResult.fail("delivery.refused");
 
-        DeliveryResult result = service.sendMail(target.id(), event.getMail());
+        DeliveryResult result = service.sendMail(target.id(), event.getMail(), event.getDelayTicks());
         if (result.success()) {
             if (parcel) for (int i = 0; i < PostBoxBlockEntity.MAIL_SLOTS; i++) box.setItem(i, ItemStack.EMPTY);
             if (needStationery) box.removeItem(PostBoxBlockEntity.STATIONERY_SLOT, 1);
