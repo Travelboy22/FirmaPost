@@ -1,0 +1,48 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+issueTrackerURL=""
+
+[[mods]]
+modId="firmapost"
+version="${mod_version}"
+displayName="Firma Post"
+authors="Travelboy22, MrCrayfish (Mighty Mail, the original mod)"
+credits="Forked from Mighty Mail by MrCrayfish (MIT License)."
+logoFile="firmapost_logo.png"
+description='''Mailboxes and post boxes for TerraFirmaCraft. Set a mailbox of any TFC wood outside your house, then send letters and burlap parcels to other players from a post box. A fork of MrCrayfish's Mighty Mail, rebuilt from TFC lumber and wrought iron.'''
+
+[[dependencies.firmapost]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.firmapost]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.firmapost]]
+modId="tfc"
+type="required"
+versionRange="[4.2.16,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.firmapost]]
+modId="afc"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.firmapost]]
+modId="beneath"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"

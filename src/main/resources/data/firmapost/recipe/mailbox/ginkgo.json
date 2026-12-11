@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "afc"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "LIL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "afc:wood/lumber/ginkgo"
+    },
+    "I": {
+      "tag": "c:ingots/wrought_iron"
+    }
+  },
+  "result": {
+    "id": "firmapost:mailbox/ginkgo",
+    "count": 1
+  }
+}

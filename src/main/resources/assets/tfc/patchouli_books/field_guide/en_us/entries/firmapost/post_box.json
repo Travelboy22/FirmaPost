@@ -1,0 +1,32 @@
+{
+  "name": "Post Box",
+  "category": "tfc:firmapost",
+  "icon": "firmapost:post_box/oak",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "firmapost:post_box/oak",
+      "title": "Post Box",
+      "text": "Where mail is sent from. $(item)Use$() it to see every mailbox in the world. Pick one from the list on the left; type a name to search, or put @ before a player's name to find their boxes."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "firmapost:post_box/oak",
+      "text": "Seven lumber of any wood and a wrought iron sheet."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Sending",
+      "text": "Write your message in the box at the top. Put $(item)paper$() in the side slot and press send, and it goes out as a $(l:tfc:firmapost/letters_and_parcels)letter$().$(br2)Put up to six stacks in the parcel slots and $(item)burlap cloth$() in the side slot instead, and they go out as a $(l:tfc:firmapost/letters_and_parcels)parcel$(), with your message as a note."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Mail arrives at once. If the mailbox is far away and not loaded, it waits there until someone comes near.$(br2)Some things cannot be posted: anything that holds other items, such as vessels, barrels or other parcels."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "firmapost:post_box/oak": 0
+  }
+}

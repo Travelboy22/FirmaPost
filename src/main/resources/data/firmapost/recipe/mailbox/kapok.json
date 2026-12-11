@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "LIL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "tfc:wood/lumber/kapok"
+    },
+    "I": {
+      "tag": "c:ingots/wrought_iron"
+    }
+  },
+  "result": {
+    "id": "firmapost:mailbox/kapok",
+    "count": 1
+  }
+}

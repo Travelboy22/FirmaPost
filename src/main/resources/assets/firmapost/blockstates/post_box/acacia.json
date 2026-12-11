@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "firmapost:block/post_box/acacia"
+    },
+    "facing=east": {
+      "model": "firmapost:block/post_box/acacia",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "firmapost:block/post_box/acacia",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "firmapost:block/post_box/acacia",
+      "y": 270
+    }
+  }
+}

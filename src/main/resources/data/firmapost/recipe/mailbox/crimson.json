@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "beneath"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "LIL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "beneath:wood/lumber/crimson"
+    },
+    "I": {
+      "tag": "c:ingots/wrought_iron"
+    }
+  },
+  "result": {
+    "id": "firmapost:mailbox/crimson",
+    "count": 1
+  }
+}

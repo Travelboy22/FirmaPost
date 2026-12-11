@@ -1,0 +1,148 @@
+{
+  "values": [
+    {
+      "id": "firmapost:post_box/acacia",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/ash",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/aspen",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/birch",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/blackwood",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/chestnut",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/douglas_fir",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/hickory",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/kapok",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/mangrove",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/maple",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/oak",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/palm",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/pine",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/rosewood",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/sequoia",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/spruce",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/sycamore",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/white_cedar",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/willow",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/araucaria",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/baobab",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/beech",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/cypress",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/eucalyptus",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/fig",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/ginkgo",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/hevea",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/ipe",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/ironwood",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/mahoe",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/mahogany",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/teak",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/tualang",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/crimson",
+      "required": false
+    },
+    {
+      "id": "firmapost:post_box/warped",
+      "required": false
+    }
+  ]
+}

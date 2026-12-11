@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "firmapost:block/post_box/beech"
+    },
+    "facing=east": {
+      "model": "firmapost:block/post_box/beech",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "firmapost:block/post_box/beech",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "firmapost:block/post_box/beech",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,has_mail=false": {
+      "model": "firmapost:block/mailbox/hevea"
+    },
+    "facing=north,has_mail=true": {
+      "model": "firmapost:block/mailbox/hevea_mail"
+    },
+    "facing=east,has_mail=false": {
+      "model": "firmapost:block/mailbox/hevea",
+      "y": 90
+    },
+    "facing=east,has_mail=true": {
+      "model": "firmapost:block/mailbox/hevea_mail",
+      "y": 90
+    },
+    "facing=south,has_mail=false": {
+      "model": "firmapost:block/mailbox/hevea",
+      "y": 180
+    },
+    "facing=south,has_mail=true": {
+      "model": "firmapost:block/mailbox/hevea_mail",
+      "y": 180
+    },
+    "facing=west,has_mail=false": {
+      "model": "firmapost:block/mailbox/hevea",
+      "y": 270
+    },
+    "facing=west,has_mail=true": {
+      "model": "firmapost:block/mailbox/hevea_mail",
+      "y": 270
+    }
+  }
+}

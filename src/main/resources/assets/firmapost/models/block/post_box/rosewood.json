@@ -1,0 +1,8 @@
+{
+  "parent": "firmapost:block/post_box_template",
+  "textures": {
+    "planks": "tfc:block/wood/planks/rosewood",
+    "log": "tfc:block/wood/log/rosewood",
+    "particle": "tfc:block/wood/planks/rosewood"
+  }
+}

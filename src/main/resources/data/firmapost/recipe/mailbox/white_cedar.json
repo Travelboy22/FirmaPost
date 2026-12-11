@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "LIL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "tfc:wood/lumber/white_cedar"
+    },
+    "I": {
+      "tag": "c:ingots/wrought_iron"
+    }
+  },
+  "result": {
+    "id": "firmapost:mailbox/white_cedar",
+    "count": 1
+  }
+}

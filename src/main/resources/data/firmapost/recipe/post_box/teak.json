@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "afc"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "L L",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "afc:wood/lumber/teak"
+    },
+    "S": {
+      "tag": "c:sheets/wrought_iron"
+    }
+  },
+  "result": {
+    "id": "firmapost:post_box/teak",
+    "count": 1
+  }
+}

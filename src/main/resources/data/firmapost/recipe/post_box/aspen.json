@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "L L",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "tfc:wood/lumber/aspen"
+    },
+    "S": {
+      "tag": "c:sheets/wrought_iron"
+    }
+  },
+  "result": {
+    "id": "firmapost:post_box/aspen",
+    "count": 1
+  }
+}

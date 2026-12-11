@@ -1,0 +1,21 @@
+{
+  "name": "Letters and Parcels",
+  "category": "tfc:firmapost",
+  "icon": "firmapost:letter",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "firmapost:letter",
+      "title": "Letter",
+      "text": "A folded sheet of paper with a wax seal. $(item)Use$() it to read it. The sender's name is at the foot of the page. Letters are kept after reading."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "firmapost:parcel",
+      "title": "Parcel",
+      "text": "Goods wrapped in burlap and tied with twine. $(item)Use$() it to unwrap it: the goods go into your inventory, and a note inside comes out as a letter.$(br2)Paper is made from papyrus. Burlap cloth is woven from jute on a loom."
+    }
+  ]
+}

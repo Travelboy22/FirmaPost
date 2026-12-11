@@ -1,0 +1,28 @@
+{
+  "name": "Mailbox",
+  "category": "tfc:firmapost",
+  "icon": "firmapost:mailbox/oak",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "firmapost:mailbox/oak",
+      "title": "Mailbox",
+      "text": "A wooden box on a post, bound in wrought iron. Set one outside your house and other players can send you letters and parcels.$(br2)When you place it you are asked for a name. That name is what senders see in the post box list, so pick one they will know."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "firmapost:mailbox/oak",
+      "text": "Six lumber of any wood and a wrought iron ingot. Each wood makes its own mailbox."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Getting Mail",
+      "text": "When mail arrives the copper flag on the side of the box goes up. $(item)Use$() the box to take your mail out; the flag drops again.$(br2)If the box is full, new mail waits until there is room. Breaking a mailbox drops its mail and any that is still waiting. A player can own up to 16 mailboxes by default."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "firmapost:mailbox/oak": 0
+  }
+}

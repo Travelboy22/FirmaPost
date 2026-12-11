@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,has_mail=false": {
+      "model": "firmapost:block/mailbox/pine"
+    },
+    "facing=north,has_mail=true": {
+      "model": "firmapost:block/mailbox/pine_mail"
+    },
+    "facing=east,has_mail=false": {
+      "model": "firmapost:block/mailbox/pine",
+      "y": 90
+    },
+    "facing=east,has_mail=true": {
+      "model": "firmapost:block/mailbox/pine_mail",
+      "y": 90
+    },
+    "facing=south,has_mail=false": {
+      "model": "firmapost:block/mailbox/pine",
+      "y": 180
+    },
+    "facing=south,has_mail=true": {
+      "model": "firmapost:block/mailbox/pine_mail",
+      "y": 180
+    },
+    "facing=west,has_mail=false": {
+      "model": "firmapost:block/mailbox/pine",
+      "y": 270
+    },
+    "facing=west,has_mail=true": {
+      "model": "firmapost:block/mailbox/pine_mail",
+      "y": 270
+    }
+  }
+}
