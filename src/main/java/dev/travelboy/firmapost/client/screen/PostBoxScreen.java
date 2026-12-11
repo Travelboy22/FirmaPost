@@ -34,6 +34,9 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import dev.travelboy.firmapost.FPConfig;
+import dev.travelboy.firmapost.FPTags;
+import dev.travelboy.firmapost.api.FPSettings;
+import net.minecraft.world.item.ItemStack;
 import dev.travelboy.firmapost.FirmaPost;
 import dev.travelboy.firmapost.blockentity.PostBoxBlockEntity;
 import dev.travelboy.firmapost.inventory.PostBoxMenu;
@@ -136,8 +139,16 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         boolean parcel = this.isParcel();
-        this.sendButton.active = this.selected != null && (parcel || !this.message.isBlank());
-        this.sendButton.setTooltip(Tooltip.create(Component.translatable(FirmaPost.key("gui", parcel ? "send_parcel" : "send_letter"))));
+        // The button says what is still missing, so a greyed-out button never leaves the player guessing.
+        String reason = null;
+        if (this.selected == null) reason = "hint.pick_mailbox";
+        else if (!parcel && this.message.isBlank()) reason = "hint.write_or_add";
+        else if (FPSettings.requireStationery()) {
+            ItemStack stationery = this.menu.getContainer().getItem(PostBoxBlockEntity.STATIONERY_SLOT);
+            if (!stationery.is(parcel ? FPTags.PARCEL_WRAPPING : FPTags.LETTER_PAPER)) reason = parcel ? "hint.needs_wrapping" : "hint.needs_paper";
+        }
+        this.sendButton.active = reason == null;
+        this.sendButton.setTooltip(Tooltip.create(Component.translatable(FirmaPost.key("gui", reason != null ? reason : parcel ? "send_parcel" : "send_letter"))));
         this.searchBox.setTextColor(this.searchBox.getValue().isEmpty() && !this.searchBox.isFocused() ? 0x707070 : 0xE0E0E0);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
