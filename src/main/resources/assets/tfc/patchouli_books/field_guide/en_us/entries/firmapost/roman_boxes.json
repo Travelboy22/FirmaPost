@@ -1,0 +1,40 @@
+{
+  "name": "Roman Post",
+  "category": "tfc:firmapost",
+  "icon": "firmapost:roman_mailbox/marble",
+  "sortnum": 3,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "firmapost:roman_mailbox/marble",
+      "title": "Roman Mailbox",
+      "text": "A carved stone chest on a short column, bound in bronze, with a bronze plaque and slot on the front. A copper disc on the side rises when mail arrives.$(br2)It works like a wooden mailbox. There is one for every kind of rock."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "firmapost:roman_mailbox/marble",
+      "text": "Six bricks of one rock and a bronze ingot."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "firmapost:roman_post_box/marble",
+      "title": "Roman Post Box",
+      "text": "Shaped like a small altar, with a bronze plaque holding the letter slot. It works like a wooden post box."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "firmapost:roman_post_box/marble",
+      "text": "Seven bricks of one rock and a bronze sheet."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The Cursus Publicus",
+      "text": "Rome had no mailboxes. Private letters went by hand with a trusted slave or friend, the tabellarius. Official letters rode the cursus publicus, the state post, from station to station along the roads.$(br2)These boxes are what a Roman stonemason might have made, had a province ever asked for one."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "firmapost:roman_mailbox/marble": 0,
+    "firmapost:roman_post_box/marble": 2
+  }
+}

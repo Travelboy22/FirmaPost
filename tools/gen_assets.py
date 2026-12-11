@@ -16,6 +16,8 @@ TFC = ["acacia", "ash", "aspen", "birch", "blackwood", "chestnut", "douglas_fir"
 AFC = ["araucaria", "baobab", "beech", "cypress", "eucalyptus", "fig", "ginkgo", "hevea", "ipe", "ironwood",
        "mahoe", "mahogany", "teak", "tualang"]
 BENEATH = ["crimson", "warped"]
+ROCKS = ["granite", "diorite", "gabbro", "shale", "claystone", "limestone", "conglomerate", "dolomite", "chert", "chalk",
+         "rhyolite", "basalt", "andesite", "dacite", "quartzite", "slate", "phyllite", "schist", "gneiss", "marble", "tuff"]
 WOODS = [("tfc", w) for w in TFC] + [("afc", w) for w in AFC] + [("beneath", w) for w in BENEATH]
 
 FACING_Y = {"north": 0, "east": 90, "south": 180, "west": 270}
@@ -135,6 +137,71 @@ def post_box_template():
             "textures": {"iron": IRON, "slot": SLOT, "particle": "#planks"}, "elements": el}
 
 
+BRONZE = "tfc:block/metal/smooth/bronze"
+
+
+def roman_mailbox_template(flag_up):
+    """A stone chest (arca) on a short Tuscan column, bound in bronze, with a bronze plaque and slot."""
+    el = [
+        cube([3, 0, 3], [13, 2, 13], "#bricks"),                       # plinth
+        cube([3.5, 2, 3.5], [12.5, 3, 12.5], "#stone"),                 # base moulding
+        cube([5, 3, 5], [11, 10, 11], "#stone"),                        # column shaft
+        cube([4.5, 10, 4.5], [11.5, 11, 11.5], "#stone"),               # capital: echinus
+        cube([3.5, 11, 3.5], [12.5, 12, 12.5], "#stone"),               # capital: abacus
+        cube([2, 12, 2], [14, 20, 14], "#stone"),                       # the chest
+        cube([1.5, 20, 1.5], [14.5, 21, 14.5], "#stone"),               # lid
+        cube([3, 21, 3], [13, 22, 13], "#stone"),                       # lid ridge
+        cube([1.5, 21, 1.5], [3.5, 23, 3.5], "#stone"),                 # corner acroteria
+        cube([12.5, 21, 1.5], [14.5, 23, 3.5], "#stone"),
+        cube([1.5, 21, 12.5], [3.5, 23, 14.5], "#stone"),
+        cube([12.5, 21, 12.5], [14.5, 23, 14.5], "#stone"),
+        cube([1.75, 12, 1.75], [3, 20, 3], "#bronze"),                  # bronze corner bands
+        cube([13, 12, 1.75], [14.25, 20, 3], "#bronze"),
+        cube([1.75, 12, 13], [3, 20, 14.25], "#bronze"),
+        cube([13, 12, 13], [14.25, 20, 14.25], "#bronze"),
+        cube([4.5, 13, 1.5], [11.5, 18.5, 2], "#bronze"),               # tabula ansata on the front
+        cube([3.5, 14.5, 1.6], [4.5, 17, 2], "#bronze"),                # its two handles (ansae)
+        cube([11.5, 14.5, 1.6], [12.5, 17, 2], "#bronze"),
+        cube([5.5, 17, 1.4], [10.5, 17.75, 1.5], "#slot", "n"),         # letter slot
+        cube([7.5, 13.75, 1.25], [8.5, 14.75, 1.5], "#bronze"),         # lock boss
+    ]
+    if flag_up:
+        el.append(cube([14, 15, 10], [14.75, 23, 11], "#bronze"))       # signal rod, raised
+        el.append(cube([14, 20, 11], [14.75, 23, 14], "#flag"))         # signal disc
+    else:
+        el.append(cube([14, 15.5, 4], [14.75, 16.5, 11], "#bronze"))    # signal rod, lowered
+        el.append(cube([14, 14.5, 1.5], [14.75, 17.5, 4], "#flag"))
+    return {"parent": "block/block", "display": DISPLAY,
+            "textures": {"bronze": BRONZE, "flag": COPPER, "slot": SLOT, "particle": "#stone"}, "elements": el}
+
+
+def roman_post_box_template():
+    """A small altar (ara): base, body, cornice and two scroll cushions, bronze tabula ansata with the slot."""
+    el = [
+        cube([1, 0, 1], [15, 2, 15], "#bricks"),                        # base
+        cube([1.5, 2, 1.5], [14.5, 3, 14.5], "#stone"),                 # base moulding
+        cube([2, 3, 2], [14, 18, 14], "#stone"),                        # body
+        cube([1.5, 18, 1.5], [14.5, 19, 14.5], "#stone"),               # cornice
+        cube([1, 19, 1], [15, 20, 15], "#stone"),
+        cube([1, 20, 1.5], [4, 23, 14.5], "#stone"),                    # left cushion (pulvinus)
+        cube([12, 20, 1.5], [15, 23, 14.5], "#stone"),                  # right cushion
+        cube([5, 20, 5], [11, 21, 11], "#stone"),                       # focus between them
+        cube([0.75, 20.75, 1.25], [4.25, 22.25, 1.5], "#bronze", "nsewud"),  # cushion end rosettes
+        cube([11.75, 20.75, 1.25], [15.25, 22.25, 1.5], "#bronze", "nsewud"),
+        cube([3.5, 10, 1.5], [12.5, 16, 2], "#bronze"),                 # tabula ansata
+        cube([2.5, 11.5, 1.6], [3.5, 14.5, 2], "#bronze"),              # ansae
+        cube([12.5, 11.5, 1.6], [13.5, 14.5, 2], "#bronze"),
+        cube([5, 14, 1.4], [11, 15, 1.5], "#slot", "n"),                # letter slot
+        cube([5, 4, 1.5], [11, 8.5, 2], "#bricks"),                     # collection door
+        cube([7.5, 5.75, 1.25], [8.5, 6.75, 1.5], "#bronze"),           # lock
+    ]
+    return {"parent": "block/block", "display": DISPLAY,
+            "textures": {"bronze": BRONZE, "slot": SLOT, "particle": "#stone"}, "elements": el}
+
+
+write(f"assets/{MOD}/models/block/roman_mailbox_template.json", roman_mailbox_template(False))
+write(f"assets/{MOD}/models/block/roman_mailbox_template_mail.json", roman_mailbox_template(True))
+write(f"assets/{MOD}/models/block/roman_post_box_template.json", roman_post_box_template())
 write(f"assets/{MOD}/models/block/mailbox_template.json", mailbox_template(False))
 write(f"assets/{MOD}/models/block/mailbox_template_mail.json", mailbox_template(True))
 write(f"assets/{MOD}/models/block/post_box_template.json", post_box_template())
@@ -230,16 +297,64 @@ for mod, wood in WOODS:
         "result": {"id": f"{MOD}:post_box/{wood}", "count": 1}}))
 
 
+roman_mailbox_items, roman_post_box_items = [], []
+for rock in ROCKS:
+    textures = {"stone": f"tfc:block/rock/smooth/{rock}", "bricks": f"tfc:block/rock/bricks/{rock}",
+                "particle": f"tfc:block/rock/smooth/{rock}"}
+    brick = f"tfc:brick/{rock}"
+    for kind in ("roman_mailbox", "roman_post_box"):
+        name = f"{kind}/{rock}"
+        write(f"assets/{MOD}/models/block/{name}.json", {"parent": f"{MOD}:block/{kind}_template", "textures": textures})
+        variants = {}
+        if kind == "roman_mailbox":
+            write(f"assets/{MOD}/models/block/{name}_mail.json", {"parent": f"{MOD}:block/{kind}_template_mail", "textures": textures})
+            for facing, y in FACING_Y.items():
+                for mail in ("false", "true"):
+                    model = {"model": f"{MOD}:block/{name}" + ("_mail" if mail == "true" else "")}
+                    if y:
+                        model["y"] = y
+                    variants[f"facing={facing},has_mail={mail}"] = model
+            roman_mailbox_items.append(f"{MOD}:{name}")
+            lang[f"block.{MOD}.{name}"] = f"Roman {title(rock)} Mailbox"
+        else:
+            for facing, y in FACING_Y.items():
+                model = {"model": f"{MOD}:block/{name}"}
+                if y:
+                    model["y"] = y
+                variants[f"facing={facing}"] = model
+            roman_post_box_items.append(f"{MOD}:{name}")
+            lang[f"block.{MOD}.{name}"] = f"Roman {title(rock)} Post Box"
+        write(f"assets/{MOD}/blockstates/{name}.json", {"variants": variants})
+        write(f"assets/{MOD}/models/item/{name}.json", {"parent": f"{MOD}:block/{name}"})
+        write(f"data/{MOD}/loot_table/blocks/{name}.json", {
+            "type": "minecraft:block",
+            "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
+                       "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    write(f"data/{MOD}/recipe/roman_mailbox/{rock}.json", {
+        "type": "minecraft:crafting_shaped", "category": "misc",
+        "pattern": ["BBB", "BIB", " B "],
+        "key": {"B": {"item": brick}, "I": {"tag": "c:ingots/bronze"}},
+        "result": {"id": f"{MOD}:roman_mailbox/{rock}", "count": 1}})
+    write(f"data/{MOD}/recipe/roman_post_box/{rock}.json", {
+        "type": "minecraft:crafting_shaped", "category": "misc",
+        "pattern": ["BSB", "B B", "BBB"],
+        "key": {"B": {"item": brick}, "S": {"tag": "c:sheets/bronze"}},
+        "result": {"id": f"{MOD}:roman_post_box/{rock}", "count": 1}})
+
+
 def tag_values(ids):
     # Optional entries, so a missing add-on mod does not break the tag.
     return [{"id": i, "required": False} for i in ids]
 
 
-write(f"data/{MOD}/tags/block/mailboxes.json", {"values": tag_values(mailbox_items)})
-write(f"data/{MOD}/tags/block/post_boxes.json", {"values": tag_values(post_box_items)})
-write(f"data/{MOD}/tags/item/mailboxes.json", {"values": tag_values(mailbox_items)})
-write(f"data/{MOD}/tags/item/post_boxes.json", {"values": tag_values(post_box_items)})
-write("data/minecraft/tags/block/mineable/axe.json", {"values": [f"#{MOD}:mailboxes", f"#{MOD}:post_boxes"]})
+write(f"data/{MOD}/tags/block/mailboxes.json", {"values": tag_values(mailbox_items) + roman_mailbox_items})
+write(f"data/{MOD}/tags/block/post_boxes.json", {"values": tag_values(post_box_items) + roman_post_box_items})
+write(f"data/{MOD}/tags/item/mailboxes.json", {"values": tag_values(mailbox_items) + roman_mailbox_items})
+write(f"data/{MOD}/tags/item/post_boxes.json", {"values": tag_values(post_box_items) + roman_post_box_items})
+write(f"data/{MOD}/tags/block/roman_boxes.json", {"values": roman_mailbox_items + roman_post_box_items})
+write(f"data/{MOD}/tags/item/roman_boxes.json", {"values": roman_mailbox_items + roman_post_box_items})
+write("data/minecraft/tags/block/mineable/axe.json", {"values": tag_values(mailbox_items + post_box_items)})
+write("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"#{MOD}:roman_boxes"]})
 write(f"data/{MOD}/tags/item/letter_paper.json", {"values": ["minecraft:paper"]})
 write(f"data/{MOD}/tags/item/parcel_wrapping.json", {"values": ["tfc:burlap_cloth"]})
 write(f"data/{MOD}/tags/item/unmailable.json", {"values": []})

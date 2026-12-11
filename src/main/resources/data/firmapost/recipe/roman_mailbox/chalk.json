@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BIB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "tfc:brick/chalk"
+    },
+    "I": {
+      "tag": "c:ingots/bronze"
+    }
+  },
+  "result": {
+    "id": "firmapost:roman_mailbox/chalk",
+    "count": 1
+  }
+}

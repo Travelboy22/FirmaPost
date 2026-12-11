@@ -26,6 +26,10 @@ public final class FPItems {
             BOX_ITEMS.add(ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()))));
         FPBlocks.POST_BOXES.forEach((wood, block) ->
             BOX_ITEMS.add(ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()))));
+        FPBlocks.ROMAN_MAILBOXES.forEach((rock, block) ->
+            BOX_ITEMS.add(ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()))));
+        FPBlocks.ROMAN_POST_BOXES.forEach((rock, block) ->
+            BOX_ITEMS.add(ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()))));
     }
 
     private FPItems() {}

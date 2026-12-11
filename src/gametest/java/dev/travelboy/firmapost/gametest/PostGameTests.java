@@ -103,6 +103,9 @@ public class PostGameTests {
         h.assertTrue(BuiltInRegistries.ITEM.containsKey(FirmaPost.id("mailbox/white_cedar")), "white cedar mailbox item");
         h.assertTrue(h.getLevel().getRecipeManager().byKey(FirmaPost.id("mailbox/oak")).isPresent(), "oak mailbox recipe");
         h.assertTrue(h.getLevel().getRecipeManager().byKey(FirmaPost.id("post_box/oak")).isPresent(), "oak post box recipe");
+        h.assertTrue(FPBlocks.ROMAN_MAILBOXES.size() == Woods.ROCKS.size() && FPBlocks.ROMAN_POST_BOXES.size() == Woods.ROCKS.size(), "Roman box per rock");
+        h.assertTrue(h.getLevel().getRecipeManager().byKey(FirmaPost.id("roman_mailbox/marble")).isPresent(), "marble Roman mailbox recipe");
+        h.assertTrue(h.getLevel().getRecipeManager().byKey(FirmaPost.id("roman_post_box/marble")).isPresent(), "marble Roman post box recipe");
         h.succeed();
     }
 
@@ -267,6 +270,21 @@ public class PostGameTests {
     }
 
     @GameTest(template = T)
+    public static void romanMailboxReceives(GameTestHelper h) {
+        h.setBlock(MAILBOX, FPBlocks.ROMAN_MAILBOXES.get("marble").get().defaultBlockState());
+        MailboxBlockEntity mailbox = (MailboxBlockEntity) h.getBlockEntity(MAILBOX);
+        h.assertTrue(mailbox.getMailbox() != null, "Roman mailbox registered");
+        DeliveryService service = DeliveryService.get(h.getLevel().getServer()).orElseThrow();
+        h.assertTrue(service.sendMail(mailbox.getMailbox().id(), LetterItem.create("Ave", "Gaius")).success(), "sent");
+        h.setBlock(POST_BOX, FPBlocks.ROMAN_POST_BOXES.get("marble").get().defaultBlockState());
+        h.assertTrue(h.getBlockEntity(POST_BOX) instanceof PostBoxBlockEntity, "Roman post box has its block entity");
+        h.succeedWhen(() -> {
+            h.assertTrue(mailbox.getItem(0).is(FPItems.LETTER.get()), "letter in the Roman mailbox");
+            h.assertBlockProperty(MAILBOX, MailboxBlock.HAS_MAIL, true);
+        });
+    }
+
+    @GameTest(template = T)
     public static void facesPlayerAndRotates(GameTestHelper h) {
         BlockState state = FPBlocks.MAILBOXES.get(new Woods.Wood("tfc", "oak")).get().defaultBlockState().setValue(RotatedBlock.FACING, Direction.EAST);
         h.setBlock(MAILBOX, state);
@@ -369,12 +387,12 @@ public class PostGameTests {
     @GameTest(template = T)
     public static void apiSendsToPlayer(GameTestHelper h) {
         MailboxBlockEntity mailbox = placeMailbox(h, MAILBOX);
-        UUID owner = UUID.fromString("5b9a3c1e-0000-4000-8000-0000000000aa");
+        UUID owner = UUID.randomUUID(); // fresh: the GameTest world (and its post office) is kept between runs
         mailbox.getMailbox().setOwner(owner);
         boolean sent = FirmaPostAPI.sendToPlayer(h.getLevel().getServer(), owner,
             FirmaPostAPI.parcel(java.util.List.of(new ItemStack(Items.BREAD, 3)), "Reward", "The Governor"), 0);
         h.assertTrue(sent, "sent to the owner's mailbox");
         h.assertFalse(FirmaPostAPI.sendToPlayer(h.getLevel().getServer(), UUID.randomUUID(), FirmaPostAPI.letter("x", null), 0), "no mailbox, not sent");
-        h.succeedWhen(() -> h.assertTrue(mailbox.getItem(0).is(FPItems.PARCEL.get()), "parcel delivered"));
+        h.succeedWhen(() -> h.assertTrue(mailbox.getItem(0).is(FPItems.PARCEL.get()), "parcel delivered; slot0=" + mailbox.getItem(0) + " queue=" + mailbox.getMailbox().queue().size() + " removed=" + mailbox.getMailbox().removed() + " boxes=" + FirmaPostAPI.mailboxesOf(h.getLevel().getServer(), owner).size()));
     }
 }

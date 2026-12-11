@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,has_mail=false": {
+      "model": "firmapost:block/roman_mailbox/rhyolite"
+    },
+    "facing=north,has_mail=true": {
+      "model": "firmapost:block/roman_mailbox/rhyolite_mail"
+    },
+    "facing=east,has_mail=false": {
+      "model": "firmapost:block/roman_mailbox/rhyolite",
+      "y": 90
+    },
+    "facing=east,has_mail=true": {
+      "model": "firmapost:block/roman_mailbox/rhyolite_mail",
+      "y": 90
+    },
+    "facing=south,has_mail=false": {
+      "model": "firmapost:block/roman_mailbox/rhyolite",
+      "y": 180
+    },
+    "facing=south,has_mail=true": {
+      "model": "firmapost:block/roman_mailbox/rhyolite_mail",
+      "y": 180
+    },
+    "facing=west,has_mail=false": {
+      "model": "firmapost:block/roman_mailbox/rhyolite",
+      "y": 270
+    },
+    "facing=west,has_mail=true": {
+      "model": "firmapost:block/roman_mailbox/rhyolite_mail",
+      "y": 270
+    }
+  }
+}

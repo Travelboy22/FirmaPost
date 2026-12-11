@@ -23,6 +23,10 @@ public final class Woods {
         "araucaria", "baobab", "beech", "cypress", "eucalyptus", "fig", "ginkgo", "hevea", "ipe", "ironwood",
         "mahoe", "mahogany", "teak", "tualang");
     public static final List<String> BENEATH = List.of("crimson", "warped");
+    /** TFC rocks: each gets a Roman mailbox and a Roman post box of that stone, with bronze fittings. */
+    public static final List<String> ROCKS = List.of(
+        "granite", "diorite", "gabbro", "shale", "claystone", "limestone", "conglomerate", "dolomite", "chert", "chalk",
+        "rhyolite", "basalt", "andesite", "dacite", "quartzite", "slate", "phyllite", "schist", "gneiss", "marble", "tuff");
 
     /** The woods to register in this game: TFC plus any installed add-on. */
     public static List<Wood> active() {

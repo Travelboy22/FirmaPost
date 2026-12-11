@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BIB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "tfc:brick/dolomite"
+    },
+    "I": {
+      "tag": "c:ingots/bronze"
+    }
+  },
+  "result": {
+    "id": "firmapost:roman_mailbox/dolomite",
+    "count": 1
+  }
+}

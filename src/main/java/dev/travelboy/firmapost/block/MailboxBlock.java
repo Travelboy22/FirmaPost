@@ -59,7 +59,7 @@ public class MailboxBlock extends RotatedBlock {
     }
 
     /** A box given for a north-facing block, turned to face {@code d}. */
-    static VoxelShape rotated(Direction d, double x1, double y1, double z1, double x2, double y2, double z2) {
+    public static VoxelShape rotated(Direction d, double x1, double y1, double z1, double x2, double y2, double z2) {
         return switch (d) {
             case SOUTH -> Block.box(16 - x2, y1, 16 - z2, 16 - x1, y2, 16 - z1);
             case EAST -> Block.box(16 - z2, y1, x1, 16 - z1, y2, x2);

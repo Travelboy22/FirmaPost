@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "firmapost:block/roman_post_box/dacite"
+    },
+    "facing=east": {
+      "model": "firmapost:block/roman_post_box/dacite",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "firmapost:block/roman_post_box/dacite",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "firmapost:block/roman_post_box/dacite",
+      "y": 270
+    }
+  }
+}

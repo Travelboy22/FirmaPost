@@ -143,6 +143,27 @@
     {
       "id": "firmapost:mailbox/warped",
       "required": false
-    }
+    },
+    "firmapost:roman_mailbox/granite",
+    "firmapost:roman_mailbox/diorite",
+    "firmapost:roman_mailbox/gabbro",
+    "firmapost:roman_mailbox/shale",
+    "firmapost:roman_mailbox/claystone",
+    "firmapost:roman_mailbox/limestone",
+    "firmapost:roman_mailbox/conglomerate",
+    "firmapost:roman_mailbox/dolomite",
+    "firmapost:roman_mailbox/chert",
+    "firmapost:roman_mailbox/chalk",
+    "firmapost:roman_mailbox/rhyolite",
+    "firmapost:roman_mailbox/basalt",
+    "firmapost:roman_mailbox/andesite",
+    "firmapost:roman_mailbox/dacite",
+    "firmapost:roman_mailbox/quartzite",
+    "firmapost:roman_mailbox/slate",
+    "firmapost:roman_mailbox/phyllite",
+    "firmapost:roman_mailbox/schist",
+    "firmapost:roman_mailbox/gneiss",
+    "firmapost:roman_mailbox/marble",
+    "firmapost:roman_mailbox/tuff"
   ]
 }

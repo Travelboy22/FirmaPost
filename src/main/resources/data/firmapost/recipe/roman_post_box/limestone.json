@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BSB",
+    "B B",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "tfc:brick/limestone"
+    },
+    "S": {
+      "tag": "c:sheets/bronze"
+    }
+  },
+  "result": {
+    "id": "firmapost:roman_post_box/limestone",
+    "count": 1
+  }
+}

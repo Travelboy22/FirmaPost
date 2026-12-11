@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "firmapost:block/roman_post_box/phyllite"
+    },
+    "facing=east": {
+      "model": "firmapost:block/roman_post_box/phyllite",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "firmapost:block/roman_post_box/phyllite",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "firmapost:block/roman_post_box/phyllite",
+      "y": 270
+    }
+  }
+}

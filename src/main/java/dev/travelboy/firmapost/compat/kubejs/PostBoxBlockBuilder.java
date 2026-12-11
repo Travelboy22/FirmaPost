@@ -31,6 +31,8 @@ public class PostBoxBlockBuilder extends BlockBuilder {
     protected transient String iron = "tfc:block/metal/smooth/wrought_iron";
     protected transient String slot = "minecraft:block/coal_block";
 
+    protected transient boolean roman;
+
     public PostBoxBlockBuilder(ResourceLocation id) {
         super(id);
         hardness(2.0f);
@@ -46,9 +48,31 @@ public class PostBoxBlockBuilder extends BlockBuilder {
     public PostBoxBlockBuilder iron(String texture) { iron = texture; return this; }
     public PostBoxBlockBuilder slot(String texture) { slot = texture; return this; }
 
+    /**
+     * Uses the Roman model instead (stone, bronze fittings) and stone sound and mining. Set the textures with
+     * {@code stone}, {@code bricks} and {@code bronze}; default granite.
+     */
+    public PostBoxBlockBuilder roman() {
+        roman = true;
+        planks = "tfc:block/rock/smooth/granite";
+        log = "tfc:block/rock/bricks/granite";
+        iron = "tfc:block/metal/smooth/bronze";
+        soundType(SoundType.STONE);
+        tagBlock(new ResourceLocation[]{BlockTags.MINEABLE_WITH_PICKAXE.location(), FirmaPost.id("roman_boxes")});
+        tagItem(new ResourceLocation[]{FirmaPost.id("roman_boxes")});
+        return this;
+    }
+
+    /** Roman model: the smooth stone of the body (same as planks). */
+    public PostBoxBlockBuilder stone(String texture) { planks = texture; return this; }
+    /** Roman model: the brick plinth and door (same as log). */
+    public PostBoxBlockBuilder bricks(String texture) { log = texture; return this; }
+    /** Roman model: the bronze fittings (same as iron). */
+    public PostBoxBlockBuilder bronze(String texture) { iron = texture; return this; }
+
     @Override
     public Block createObject() {
-        return new PostBoxBlock(createProperties());
+        return roman ? new dev.travelboy.firmapost.block.RomanPostBoxBlock(createProperties()) : new PostBoxBlock(createProperties());
     }
 
     @Override
@@ -63,10 +87,10 @@ public class PostBoxBlockBuilder extends BlockBuilder {
     @Override
     protected void generateBlockModels(KubeAssetGenerator gen) {
         gen.blockModel(id, m -> {
-            m.parent(FirmaPost.id("block/post_box_template"));
-            m.texture("planks", planks);
-            m.texture("log", log);
-            m.texture("iron", iron);
+            m.parent(FirmaPost.id(roman ? "block/roman_post_box_template" : "block/post_box_template"));
+            m.texture(roman ? "stone" : "planks", planks);
+            m.texture(roman ? "bricks" : "log", log);
+            m.texture(roman ? "bronze" : "iron", iron);
             m.texture("slot", slot);
             m.texture("particle", planks);
         });

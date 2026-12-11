@@ -18,8 +18,12 @@ Firma Post is a fork of [Mighty Mail](https://github.com/MrCrayfish/MightyMail) 
 | --- | --- | --- |
 | Mailbox (one per wood) | Receives mail. 9 slots by default. Flag goes up when mail arrives. Gives a comparator signal. | `LLL / LIL / _L_`: 6 lumber of that wood, 1 wrought iron ingot |
 | Post Box (one per wood) | Sends mail. 6 parcel slots, 1 stationery slot, message box, mailbox list with search (`@name` searches owners). | `LSL / L_L / LLL`: 7 lumber of that wood, 1 wrought iron sheet |
+| Roman Mailbox (one per rock) | Same as the mailbox: a carved stone chest on a short column, bronze bands, a bronze plaque (tabula ansata) with the slot, a copper signal disc that rises with mail. | `BBB / BIB / _B_`: 6 bricks of that rock, 1 bronze ingot |
+| Roman Post Box (one per rock) | Same as the post box, shaped like a small Roman altar with a bronze plaque holding the slot. | `BSB / B_B / BBB`: 7 bricks of that rock, 1 bronze sheet |
 | Letter | A message and the sender's name. Use it to read it on a page. | Written at a post box with one paper |
 | Parcel | Up to six stacks and an optional note. Use it to unwrap: items go to your inventory, the note comes out as a letter. | Wrapped at a post box with one burlap cloth |
+
+Rocks (Roman boxes): all 21 TFC rocks, using each rock's smooth stone and bricks. Romans had no mailboxes; these are what a Roman stonemason would have made.
 
 Woods: all 20 TFC woods. With ArborFirmaCraft installed, its 14 woods too; with Beneath, crimson and warped. The boxes use each wood's own planks and log textures, so they always match.
 
@@ -29,7 +33,7 @@ Items that hold other items (vessels, shulker boxes, other parcels) cannot be po
 
 ## Guide
 
-Three pages in the TFC field guide, under "The Post": Mailbox, Post Box, Letters and Parcels.
+Four entries in the TFC field guide, under "The Post": Mailbox, Post Box, Letters and Parcels, Roman Post.
 
 ## For modpack makers
 
@@ -58,11 +62,12 @@ Three pages in the TFC field guide, under "The Post": Mailbox, Post Box, Letters
 | `#firmapost:parcel_wrapping` | `tfc:burlap_cloth` | Used up to wrap a parcel |
 | `#firmapost:unmailable` | empty | Items that cannot be posted |
 | `#firmapost:mailboxes` (item and block) | every mailbox | Recipes, quests, mining |
+| `#firmapost:roman_boxes` (item and block) | every Roman mailbox and post box | Mined with a pickaxe |
 | `#firmapost:post_boxes` (item and block) | every post box | Recipes, quests, mining |
 
 ### Data
 
-- Recipes: `data/firmapost/recipe/mailbox/<wood>.json` and `post_box/<wood>.json`, plain shaped crafting. ArborFirmaCraft and Beneath recipes carry a `neoforge:mod_loaded` condition.
+- Recipes: `data/firmapost/recipe/mailbox/<wood>.json`, `post_box/<wood>.json`, `roman_mailbox/<rock>.json` and `roman_post_box/<rock>.json`, plain shaped crafting. ArborFirmaCraft and Beneath recipes carry a `neoforge:mod_loaded` condition.
 - TFC item sizes: `data/firmapost/tfc/item_size/` (boxes very large and heavy, letter very small, parcel large).
 - Mail is stored on items as the `firmapost:mail_info` component (`sender`, `message`); parcel contents use vanilla `minecraft:container`.
 
@@ -145,6 +150,16 @@ StartupEvents.registry('block', event => {
     .log('tfc:block/rock/bricks/marble')
     .iron('tfc:block/metal/smooth/bronze')
 })
+```
+
+Add `.roman()` (first, before the textures) for the Roman models; then `.stone(...)`, `.bricks(...)` and `.bronze(...)` set the textures:
+
+```js
+  event.create('basalt_capsa', 'firmapost:mailbox').roman()
+    .displayName('Basalt Capsa')
+    .stone('tfc:block/rock/smooth/basalt')
+    .bricks('tfc:block/rock/bricks/basalt')
+    .bronze('tfc:block/metal/smooth/black_bronze')
 ```
 
 They use the same models and work exactly like the built-in boxes (naming, flag, mail queue, limits). They are tagged `#firmapost:mailboxes` or `#firmapost:post_boxes` and mineable with an axe. Give them a recipe in a server script:

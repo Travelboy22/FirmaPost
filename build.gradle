@@ -73,3 +73,6 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Ship the MIT license (with MrCrayfish's notice) inside the jar
+tasks.named("jar", Jar).configure { from("LICENSE") }

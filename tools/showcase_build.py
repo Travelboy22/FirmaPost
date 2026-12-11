@@ -18,6 +18,8 @@ TFC = ["acacia", "ash", "aspen", "birch", "blackwood", "chestnut", "douglas_fir"
 AFC = ["araucaria", "baobab", "beech", "cypress", "eucalyptus", "fig", "ginkgo", "hevea", "ipe", "ironwood",
        "mahoe", "mahogany", "teak", "tualang"]
 BENEATH = ["crimson", "warped"]
+ROCKS = ["granite", "diorite", "gabbro", "shale", "claystone", "limestone", "conglomerate", "dolomite", "chert", "chalk",
+         "rhyolite", "basalt", "andesite", "dacite", "quartzite", "slate", "phyllite", "schist", "gneiss", "marble", "tuff"]
 
 L = []
 
@@ -49,7 +51,7 @@ def letter_nbt(message, sender):
 
 
 # Site: x 0..50, z 0..34. Ground y-1, players stand on y 0.
-W0, W1, N0, N1 = 0, 50, 0, 34
+W0, W1, N0, N1 = 0, 50, 0, 42
 c("# Firma Post showcase. Rebuild with /function firmapost_showcase:build")
 c(f"kill @e[type=!minecraft:player,x={X0 + W0},y={Y0 - 5},z={Z0 + N0},dx={W1 - W0},dy=30,dz={N1 - N0}]")
 for y in range(0, 21, 10):
@@ -63,7 +65,7 @@ fill(W0, -1, 13, W1, -1, 14, "tfc:rock/smooth/granite")
 fill(14, -1, 16, 30, -1, 24, "tfc:rock/smooth/granite")
 
 
-def house(x, wood, name, flag_up=False, mail=None):
+def house(x, wood, name, flag_up=False, mail=None, box=None):
     """A small house north of the road, door on the south side, mailbox at the road edge."""
     planks = f"tfc:wood/planks/{wood}"
     log = f"tfc:wood/log/{wood}[axis=y]"
@@ -79,19 +81,19 @@ def house(x, wood, name, flag_up=False, mail=None):
     items = ""
     if mail:
         items = ",Items:[" + ",".join(f"{{Slot:{i}b,{m[1:]}" for i, m in enumerate(mail)) + "]"
-    c(f"setblock {P(x + 5, 0, 11)} firmapost:mailbox/{wood}[facing=south,has_mail={'true' if flag_up else 'false'}]"
+    c(f"setblock {P(x + 5, 0, 11)} {box or 'firmapost:mailbox/' + wood}[facing=south,has_mail={'true' if flag_up else 'false'}]"
       f"{{PresetName:{snbt_str(name)}{items}}}")
 
 
 house(2, "oak", "Villa Marcus", flag_up=True,
       mail=[letter_nbt("Salve! The wheat is in. Bring your sickle on Mars day.", "Iulia")])
-house(13, "acacia", "Domus Iulia")
+house(13, "acacia", "Domus Iulia", box="firmapost:roman_mailbox/marble")
 house(24, "birch", "Casa Titus")
 house(35, "kapok", "Taberna Aulus")
 
 # Plaza: post boxes, the guide and a chest of stationery.
-for i, wood in enumerate(["chestnut", "oak", "sequoia"]):
-    c(f"setblock {P(18 + i * 4, 0, 17)} firmapost:post_box/{wood}[facing=north]")
+for i, box in enumerate(["post_box/chestnut", "roman_post_box/marble", "post_box/sequoia"]):
+    c(f"setblock {P(18 + i * 4, 0, 17)} firmapost:{box}[facing=north]")
 guide = '{id:"patchouli:guide_book",count:1,components:{"patchouli:book":"tfc:field_guide"}}'
 c(f"setblock {P(28, 0, 22)} minecraft:lectern[facing=west,has_book=true]{{Book:{guide}}}")
 chest_items = [
@@ -109,6 +111,13 @@ for i, wood in enumerate(TFC):
     c(f"setblock {P(2 + i * 2, 0, 28)} firmapost:mailbox/{wood}[facing=north]")
     c(f"setblock {P(2 + i * 2, 0, 31)} firmapost:post_box/{wood}[facing=north]")
 sign(1, 26, ["Every TFC wood", "Mailboxes, and", "post boxes", "behind them"], rot=0)
+
+# Roman boxes in every TFC rock, further south.
+for i, rock in enumerate(ROCKS):
+    c(f"setblock {P(2 + i * 2, 0, 35)} firmapost:roman_mailbox/{rock}[facing=north]")
+    c(f"setblock {P(2 + i * 2, 0, 38)} firmapost:roman_post_box/{rock}[facing=north]")
+fill(0, -1, 33, 44, -1, 40, "tfc:rock/smooth/marble")
+sign(1, 33, ["Roman Post", "Every TFC rock:", "mailboxes, post", "boxes behind"], rot=0)
 
 c("gamerule doMobSpawning false")
 c("gamerule doWeatherCycle false")
