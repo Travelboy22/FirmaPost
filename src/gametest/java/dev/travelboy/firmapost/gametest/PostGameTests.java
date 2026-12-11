@@ -159,8 +159,12 @@ public class PostGameTests {
         ServerPlayer p = player(h);
         NonNullList<ItemStack> items = NonNullList.withSize(6, ItemStack.EMPTY);
         items.set(0, new ItemStack(Items.FLINT, 5));
+        items.set(1, new ItemStack(Items.BREAD, 2));
+        p.getInventory().selected = 0;
         p.setItemInHand(InteractionHand.MAIN_HAND, ParcelItem.create(items, "Hello", "Marcus"));
-        p.getItemInHand(InteractionHand.MAIN_HAND).use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        // Through the game's own use path, which puts the returned stack back in the hand.
+        p.gameMode.useItem(p, h.getLevel(), p.getItemInHand(InteractionHand.MAIN_HAND), InteractionHand.MAIN_HAND);
+        h.assertTrue(p.getInventory().countItem(Items.BREAD) == 2, "bread given");
         h.assertTrue(p.getInventory().countItem(Items.FLINT) == 5, "flint given");
         h.assertTrue(p.getInventory().countItem(FPItems.LETTER.get()) == 1, "note given as a letter");
         h.assertTrue(p.getInventory().countItem(FPItems.PARCEL.get()) == 0, "parcel used up");

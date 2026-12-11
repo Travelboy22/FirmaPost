@@ -53,11 +53,12 @@ def letter_nbt(message, sender):
 # Site: x 0..50, z 0..34. Ground y-1, players stand on y 0.
 W0, W1, N0, N1 = 0, 50, 0, 42
 c("# Firma Post showcase. Rebuild with /function firmapost_showcase:build")
-c(f"kill @e[type=!minecraft:player,x={X0 + W0},y={Y0 - 5},z={Z0 + N0},dx={W1 - W0},dy=30,dz={N1 - N0}]")
+c(f"kill @e[type=!minecraft:player,x={X0 + W0},y={Y0 - 12},z={Z0 + N0},dx={W1 - W0},dy=30,dz={N1 - N0}]")
 for y in range(0, 21, 10):
     fill(W0, y, N0, W1, y + 9, N1, "minecraft:air")
-fill(W0, -4, N0, W1, -2, N1, "tfc:dirt/loam")
-fill(W0, -1, N0, W1, -1, N1, "tfc:grass/loam")
+fill(W0, -12, N0, W1, -9, N1, "tfc:rock/raw/granite")
+fill(W0, -8, N0, W1, -2, N1, "tfc:dirt/mollisol")
+fill(W0, -1, N0, W1, -1, N1, "tfc:grass/mollisol")
 
 # The road (via) east to west, and a paved plaza south of it.
 fill(W0, -1, 12, W1, -1, 15, "tfc:rock/cobble/granite")
@@ -116,7 +117,7 @@ sign(1, 26, ["Every TFC wood", "Mailboxes, and", "post boxes", "behind them"], r
 for i, rock in enumerate(ROCKS):
     c(f"setblock {P(2 + i * 2, 0, 35)} firmapost:roman_mailbox/{rock}[facing=north]")
     c(f"setblock {P(2 + i * 2, 0, 38)} firmapost:roman_post_box/{rock}[facing=north]")
-fill(0, -1, 33, 44, -1, 40, "tfc:rock/smooth/marble")
+fill(0, -1, 33, 44, -1, 40, "tfc:rock/bricks/limestone")
 sign(1, 33, ["Roman Post", "Every TFC rock:", "mailboxes, post", "boxes behind"], rot=0)
 
 c("gamerule doMobSpawning false")

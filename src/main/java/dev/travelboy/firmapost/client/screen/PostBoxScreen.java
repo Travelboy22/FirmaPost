@@ -167,7 +167,9 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu> {
             mailbox.getOwner().ifPresent(profile -> PlayerFaceRenderer.draw(graphics, this.getPlayerInfo(profile).getSkin(), x + 3, y + 3, 8));
             Component name = mailbox.getCustomName().filter(s -> !s.isBlank()).<Component>map(Component::literal)
                 .orElse(Component.translatable(FirmaPost.key("gui", "default_mailbox_name")));
-            graphics.drawString(this.font, this.font.plainSubstrByWidth(name.getString(), ENTRY_WIDTH - 18), x + 15, y + 3, isSelected ? 0xFFFFE08A : 0xFFFFFFFF);
+            String label = this.font.plainSubstrByWidth(name.getString(), ENTRY_WIDTH - 18);
+            if (isSelected) graphics.drawString(this.font, label, x + 15, y + 3, 0xFF3B2A1A, false); // dark on the light row
+            else graphics.drawString(this.font, label, x + 15, y + 3, 0xFFFFFFFF);
             if (this.isHovering(x - this.leftPos + 3, y - this.topPos + 3, 8, 8, mouseX, mouseY)) {
                 this.setTooltipForNextRenderPass(mailbox.getOwner().map(GameProfile::getName).<Component>map(Component::literal)
                     .orElse(Component.translatable(FirmaPost.key("gui", "unknown_owner"))));
@@ -308,15 +310,24 @@ public class PostBoxScreen extends AbstractContainerScreen<PostBoxMenu> {
         return (int) ((mouseY - this.clickedY) / pixelsPerScroll);
     }
 
-    /** Filters by mailbox name, or by owner name when the query starts with "@"; sorted by owner, then name. */
+    private static String nameOf(IMailbox mailbox) {
+        return mailbox.getCustomName().filter(s -> !s.isBlank()).orElse("");
+    }
+
+    /**
+     * Filters by mailbox name, or by owner name when the query starts with "@". Sorted by owner, then named boxes
+     * before unnamed ones, then by name.
+     */
     private void updateSearchFilter() {
         List<IMailbox> filtered = this.menu.getMailboxes().stream().filter(mailbox -> {
             if (this.query.startsWith("@")) {
                 return StringUtils.containsIgnoreCase(mailbox.getOwner().map(GameProfile::getName).orElse("Unknown"), this.query.substring(1));
             }
-            return StringUtils.containsIgnoreCase(mailbox.getCustomName().orElse("Mailbox"), this.query);
-        }).sorted(Comparator.comparing((IMailbox m) -> m.getOwner().map(GameProfile::getName).orElse("Unknown"))
-            .thenComparing(m -> m.getCustomName().orElse("Mailbox"))).toList();
+            String name = nameOf(mailbox);
+            return StringUtils.containsIgnoreCase(name.isEmpty() ? "Mailbox" : name, this.query);
+        }).sorted(Comparator.comparing((IMailbox m) -> m.getOwner().map(GameProfile::getName).orElse("~"), String.CASE_INSENSITIVE_ORDER)
+            .thenComparing(m -> nameOf(m).isEmpty())
+            .thenComparing(PostBoxScreen::nameOf, String.CASE_INSENSITIVE_ORDER)).toList();
         this.mailboxes.clear();
         this.mailboxes.addAll(filtered);
     }

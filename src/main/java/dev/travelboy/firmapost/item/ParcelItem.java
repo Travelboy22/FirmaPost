@@ -73,11 +73,14 @@ public class ParcelItem extends Item {
             if (info != null && info.message().isPresent()) {
                 out.add(LetterItem.create(info.message().get(), info.sender().orElse(null)));
             }
-            player.setItemInHand(hand, ItemStack.EMPTY);
+            stack.shrink(1); // the hand slot is now free and may take the first unwrapped stack
             for (ItemStack s : out) {
                 if (!player.getInventory().add(s)) player.drop(s, false);
             }
+            // The caller puts the returned stack in the hand, so return what is there now, not EMPTY,
+            // or the first unwrapped stack would be overwritten and lost.
+            return InteractionResultHolder.success(player.getItemInHand(hand));
         }
-        return InteractionResultHolder.sidedSuccess(ItemStack.EMPTY, level.isClientSide());
+        return InteractionResultHolder.sidedSuccess(stack, true);
     }
 }

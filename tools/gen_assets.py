@@ -315,7 +315,7 @@ for rock in ROCKS:
                         model["y"] = y
                     variants[f"facing={facing},has_mail={mail}"] = model
             roman_mailbox_items.append(f"{MOD}:{name}")
-            lang[f"block.{MOD}.{name}"] = f"Roman {title(rock)} Mailbox"
+            lang[f"block.{MOD}.{name.replace('/', '.')}"] = f"Roman {title(rock)} Mailbox"
         else:
             for facing, y in FACING_Y.items():
                 model = {"model": f"{MOD}:block/{name}"}
@@ -323,7 +323,7 @@ for rock in ROCKS:
                     model["y"] = y
                 variants[f"facing={facing}"] = model
             roman_post_box_items.append(f"{MOD}:{name}")
-            lang[f"block.{MOD}.{name}"] = f"Roman {title(rock)} Post Box"
+            lang[f"block.{MOD}.{name.replace('/', '.')}"] = f"Roman {title(rock)} Post Box"
         write(f"assets/{MOD}/blockstates/{name}.json", {"variants": variants})
         write(f"assets/{MOD}/models/item/{name}.json", {"parent": f"{MOD}:block/{name}"})
         write(f"data/{MOD}/loot_table/blocks/{name}.json", {
