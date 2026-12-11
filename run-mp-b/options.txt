@@ -1,0 +1,11 @@
+renderDistance:5
+simulationDistance:5
+maxFps:60
+graphicsMode:0
+particles:1
+pauseOnLostFocus:false
+onboardAccessibility:false
+tutorialStep:none
+soundCategory_music:0.0
+skipMultiplayerWarning:true
+joinedFirstServer:true

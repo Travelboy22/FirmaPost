@@ -8,7 +8,7 @@ First release. A fork of Mighty Mail by MrCrayfish (MIT), rebuilt for TerraFirma
 - Recipes from TFC materials: mailbox from 6 lumber and a wrought iron ingot (`#c:ingots/wrought_iron`), post box from 7 lumber and a wrought iron sheet (`#c:sheets/wrought_iron`).
 - Letters: a message with no items, written with one paper (`#firmapost:letter_paper`). Use to read on a page.
 - Parcels: up to six stacks plus a note, wrapped with one burlap cloth (`#firmapost:parcel_wrapping`). Use to unwrap; the note comes out as a letter.
-- Stationery slot on the post box screen; `requireStationery` config to turn it off.
+- Stationery slot on the post box screen; `requireStationery` config to turn it off. The send button stays grey until a mailbox, a message or items, and the right paper or burlap are in place, and its tooltip says which is missing.
 - Delivery time: instant by default; config `deliveryDelayTicks`, `delayTicksPerBlock`, `crossDimensionDelayTicks`, `maxDelayTicks`. Waiting mail keeps its arrival time through saves.
 - KubeJS (optional):
   - `FirmaPost` binding: set delivery time, stationery, limits, queue size and message length at runtime; `banItem` / `allowItem`; `letter`, `parcel`, `sendToPlayer`, `sendToMailbox`, `mailboxesOf`, `findMailbox`, `isBanned`. Overrides reset on script reload.
