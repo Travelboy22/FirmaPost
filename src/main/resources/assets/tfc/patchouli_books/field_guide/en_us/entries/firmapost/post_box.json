@@ -23,7 +23,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Mail arrives at once. If the mailbox is far away and not loaded, it waits there until someone comes near.$(br2)Some things cannot be posted: anything that holds other items, such as vessels, barrels or other parcels."
+      "text": "Mail usually arrives at once, though some worlds have a courier that takes a while. If the mailbox is far away and not loaded, the mail waits until someone comes near.$(br2)Some things cannot be posted: anything that holds other items, such as vessels, barrels or other parcels."
     }
   ],
   "extra_recipe_mappings": {

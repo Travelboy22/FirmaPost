@@ -8,16 +8,21 @@ First release. A fork of Mighty Mail by MrCrayfish (MIT), rebuilt for TerraFirma
 - Letters: a message with no items, written with one paper (`#firmapost:letter_paper`). Use to read on a page.
 - Parcels: up to six stacks plus a note, wrapped with one burlap cloth (`#firmapost:parcel_wrapping`). Use to unwrap; the note comes out as a letter.
 - Stationery slot on the post box screen; `requireStationery` config to turn it off.
-- `MailSentEvent` (cancellable, mail replaceable) for KubeJS `NativeEvents`.
+- Delivery time: instant by default; config `deliveryDelayTicks`, `delayTicksPerBlock`, `crossDimensionDelayTicks`, `maxDelayTicks`. Waiting mail keeps its arrival time through saves.
+- KubeJS (optional):
+  - `FirmaPost` binding: set delivery time, stationery, limits, queue size and message length at runtime; `banItem` / `allowItem`; `letter`, `parcel`, `sendToPlayer`, `sendToMailbox`, `mailboxesOf`, `findMailbox`, `isBanned`. Overrides reset on script reload.
+  - `FirmaPostEvents.mailSent` (cancel, change delay or mail), `itemCheck` (refuse stacks), `mailDelivered`.
+  - Block types `firmapost:mailbox` and `firmapost:post_box` for custom boxes with their own textures.
+- NeoForge events `MailSentEvent`, `MailItemCheckEvent`, `MailDeliveredEvent` (in `dev.travelboy.firmapost.api`).
 - Tags `#firmapost:unmailable`, `#firmapost:mailboxes`, `#firmapost:post_boxes`.
 - TFC item sizes for the boxes, letter and parcel.
 - Three TFC field guide pages under "The Post".
-- Config: `maxMailboxesPerPlayer`, `mailboxInventoryRows`, `mailQueueSize`, `allowedDimensions`, `banSendingItemsWithInventories`, `bannedItems`, `requireStationery`, `maxMessageLength`.
+- Config: `maxMailboxesPerPlayer`, `mailboxInventoryRows`, `mailQueueSize`, `allowedDimensions`, `banSendingItemsWithInventories`, `bannedItems`, `requireStationery`, `maxMessageLength`, and the four delivery-time options.
 
 ## Changed from Mighty Mail
 - NeoForge only, no Framework dependency: registries, config (`ModConfigSpec`), networking (payloads) and menu data use NeoForge APIs.
 - `bannedItems` now matches item ids (`minecraft:diamond`).
 - Opening a parcel puts the items in the inventory instead of dropping them, and keeps the note as a letter.
-- Mailboxes face the player who placed them.
+- Mailboxes face the player who placed them. The mailbox limit is checked by the block, so custom boxes follow it too.
 - Save data is `firmapost_delivery_service.dat` (not shared with Mighty Mail).
 - No migrate command and no vanilla-wood mailboxes.

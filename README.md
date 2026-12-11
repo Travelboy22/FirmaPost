@@ -10,7 +10,7 @@ Firma Post is a fork of [Mighty Mail](https://github.com/MrCrayfish/MightyMail) 
 2. Craft a **post box** and use it. The left side lists every mailbox in the world.
 3. Pick a mailbox, write a message, and put **paper** in the side slot: press send and a **letter** goes out.
 4. Or put up to six stacks in the parcel slots and **burlap cloth** in the side slot: they go out as a **parcel**, with the message as a note inside.
-5. Mail arrives at once. The copper flag on the mailbox goes up; opening the box takes it down.
+5. Mail arrives at once (a pack can set a delivery time instead). The copper flag on the mailbox goes up; opening the box takes it down.
 
 ## Blocks and items
 
@@ -45,6 +45,10 @@ Three pages in the TFC field guide, under "The Post": Mailbox, Post Box, Letters
 | `sending.bannedItems` | empty | item ids | Items that can never be posted |
 | `sending.requireStationery` | true | | Use paper or burlap per send |
 | `sending.maxMessageLength` | 300 | 0 to 1000 | Characters in a letter or note |
+| `delivery.deliveryDelayTicks` | 0 | 0 to 10000000 | Ticks every delivery takes (0 with the others at 0 = instant) |
+| `delivery.delayTicksPerBlock` | 0.0 | 0.0 to 1000.0 | Extra ticks per block between post box and mailbox |
+| `delivery.crossDimensionDelayTicks` | 0 | 0 to 10000000 | Extra ticks to another dimension |
+| `delivery.maxDelayTicks` | 240000 | 0 to 10000000 | Longest any delivery can take |
 
 ### Tags
 
@@ -64,36 +68,103 @@ Three pages in the TFC field guide, under "The Post": Mailbox, Post Box, Letters
 
 ### KubeJS
 
-`dev.travelboy.firmapost.api.MailSentEvent` is posted on the NeoForge event bus when a player sends mail, after the checks and before paper or burlap is used. Cancel it to refuse the send (nothing is used up), or replace the mail. Use it from a server script with `NativeEvents`:
+KubeJS is optional; the mod runs without it. With it installed you get a binding, three events and two block types.
+
+#### Delivery time, rules and bans (server scripts)
+
+The `FirmaPost` binding overrides the config while the scripts are loaded (cleared and set again on `/reload`):
 
 ```js
-// server_scripts/firmapost.js
-NativeEvents.onEvent('dev.travelboy.firmapost.api.MailSentEvent', e => {
-  // No parcels from underground
-  if (e.isParcel() && e.getSender().getY() < 0) e.setCanceled(true)
-  // Log every send
-  console.info(`${e.getSender().getName().getString()} posted to ${e.getRecipientName()}`)
+// server_scripts/post.js
+FirmaPost.setDeliveryDelay(1200)        // every letter takes a minute (ticks; 20 = 1 second)
+FirmaPost.setDelayPerBlock(0.1)         // plus 1 tick per 10 blocks of distance
+FirmaPost.setCrossDimensionDelay(6000)  // 5 minutes to another dimension
+FirmaPost.setMaxDelay(24000)            // never more than a day
+// FirmaPost.setInstant()               // back to instant delivery
+
+FirmaPost.banItem('minecraft:diamond')  // cannot be posted
+FirmaPost.allowItem('tfc:ceramic/vessel') // can be posted although it holds items
+FirmaPost.setRequireStationery(false)   // no paper or burlap needed
+FirmaPost.setMaxMailboxesPerPlayer(4)
+FirmaPost.setMailQueueSize(32)
+FirmaPost.setMaxMessageLength(500)
+```
+
+Sending mail from scripts (quest rewards, server notices):
+
+```js
+FirmaPost.sendToPlayer(player, FirmaPost.letter('Welcome to the province!', 'The Governor'), 0)
+FirmaPost.sendToPlayer(server, uuid, FirmaPost.parcel([Item.of('tfc:food/bread', 4)], 'For the road', 'The Governor'), 1200)
+FirmaPost.sendToMailbox(server, 'Villa Marcus', FirmaPost.letter('Taxes are due.', 'Quaestor'), 0)
+FirmaPost.mailboxesOf(server, uuid)     // a player's mailboxes
+FirmaPost.findMailbox(server, 'Villa Marcus')
+FirmaPost.isBanned(item)
+```
+
+#### Events (server scripts)
+
+```js
+// Before a letter or parcel goes out. Cancel to refuse it (nothing is used up), change the delivery time or the mail.
+FirmaPostEvents.mailSent(event => {
+  if (event.parcel && event.player.y < 0) event.cancel()
+  if (event.parcel) event.delayTicks = event.delayTicks + 1200
+  console.info(`${event.player.username} wrote to ${event.recipientName}: ${event.message}`)
+})
+
+// Once per stack in a parcel. Refuse items a tag cannot describe.
+FirmaPostEvents.itemCheck(event => {
+  if (event.item.id == 'tfc:powder/gunpowder') event.allowed = false
+})
+
+// Mail went into a mailbox.
+FirmaPostEvents.mailDelivered(event => {
+  let owner = event.ownerPlayer
+  if (owner) owner.tell('You have mail!')
 })
 ```
 
-Methods: `getSender()` (the player), `getMailboxId()`, `getRecipient()` (owner UUID or null), `getRecipientName()`, `getMail()`, `setMail(stack)`, `isParcel()`, `setCanceled(bool)`.
+`mailSent`: `player`, `mailboxId`, `recipient` (owner UUID), `recipientName`, `mail`, `parcel`, `message`, `delayTicks` (settable), `setMail(item)`, `cancel()`.
+`itemCheck`: `player`, `item`, `allowed` (settable).
+`mailDelivered`: `level`, `pos`, `mailboxId`, `owner`, `ownerPlayer` (null when offline), `mail`.
 
-Recipes can be changed with KubeJS as normal crafting recipes, for example:
+The same events are plain NeoForge events (`dev.travelboy.firmapost.api.MailSentEvent`, `MailItemCheckEvent`, `MailDeliveredEvent`) for other mods or `NativeEvents`.
+
+#### Custom mailboxes and post boxes (startup scripts)
 
 ```js
-ServerEvents.recipes(e => {
-  e.remove({ id: 'firmapost:mailbox/oak' })
-  e.shaped('firmapost:mailbox/oak', ['LLL', 'LIL', ' L '], { L: 'tfc:wood/lumber/oak', I: '#c:ingots/bronze' })
+StartupEvents.registry('block', event => {
+  event.create('gilded_mailbox', 'firmapost:mailbox')
+    .displayName('Gilded Mailbox')
+    .planks('minecraft:block/dark_oak_planks')  // box and lid
+    .log('minecraft:block/dark_oak_log')        // post and door
+    .iron('tfc:block/metal/smooth/gold')        // bands, hinges, latch
+    .flag('tfc:block/metal/smooth/silver')      // the flag
+  event.create('stone_post_box', 'firmapost:post_box')
+    .displayName('Stone Post Box')
+    .planks('tfc:block/rock/smooth/marble')
+    .log('tfc:block/rock/bricks/marble')
+    .iron('tfc:block/metal/smooth/bronze')
 })
 ```
 
-KubeJS is optional; the mod runs without it.
+They use the same models and work exactly like the built-in boxes (naming, flag, mail queue, limits). They are tagged `#firmapost:mailboxes` or `#firmapost:post_boxes` and mineable with an axe. Give them a recipe in a server script:
+
+```js
+ServerEvents.recipes(event => {
+  event.shaped('kubejs:gilded_mailbox', ['LLL', 'LGL', ' L '], { L: 'tfc:wood/lumber/oak', G: '#c:ingots/gold' })
+  // or change a built-in one
+  event.remove({ id: 'firmapost:mailbox/oak' })
+  event.shaped('firmapost:mailbox/oak', ['LLL', 'LIL', ' L '], { L: 'tfc:wood/lumber/oak', I: '#c:ingots/bronze' })
+})
+```
+
+To ban items with a tag instead: `ServerEvents.tags('item', e => e.add('firmapost:unmailable', 'minecraft:diamond'))`.
 
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1 or newer
 - TerraFirmaCraft 4.2.16 or newer (and Patchouli, which TFC needs)
-- Optional: ArborFirmaCraft, Beneath (extra woods), KubeJS (events)
+- Optional: ArborFirmaCraft, Beneath (extra woods), KubeJS (scripting, custom boxes)
 
 ## Building
 

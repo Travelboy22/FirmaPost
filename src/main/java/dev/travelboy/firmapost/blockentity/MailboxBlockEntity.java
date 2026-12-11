@@ -31,6 +31,8 @@ import dev.travelboy.firmapost.registry.FPBlockEntities;
 public class MailboxBlockEntity extends BasicContainerBlockEntity {
     protected UUID uuid = UUID.randomUUID();
     protected WeakReference<Mailbox> mailboxRef;
+    /** Name given in block data ({@code PresetName}, for structures and /setblock); applied once if the box has none. */
+    protected String presetName;
 
     public MailboxBlockEntity(BlockPos pos, BlockState state) {
         super(FPBlockEntities.MAILBOX.get(), pos, state, FPConfig.mailboxRows() * 9);
@@ -120,6 +122,23 @@ public class MailboxBlockEntity extends BasicContainerBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         if (tag.contains("UUID", Tag.TAG_INT_ARRAY)) this.uuid = tag.getUUID("UUID");
+        if (tag.contains("PresetName", Tag.TAG_STRING)) this.presetName = tag.getString("PresetName");
+    }
+
+    /**
+     * Registers the mailbox with the delivery service as soon as it loads, so boxes placed by /setblock, structures
+     * or world edits show up in post boxes without being opened first.
+     */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (this.level instanceof ServerLevel) {
+            Mailbox mailbox = this.getMailbox();
+            if (mailbox != null && this.presetName != null && mailbox.getCustomName().orElse("").isBlank()) {
+                mailbox.rename(this.presetName);
+            }
+            this.presetName = null;
+        }
     }
 
     @Override
