@@ -9,7 +9,7 @@
       "type": "patchouli:spotlight",
       "item": "firmapost:mailbox/oak",
       "title": "Mailbox",
-      "text": "A wooden box on a post, bound in wrought iron. Set one outside your house and other players can send you letters and parcels.$(br2)When you place it you are asked for a name. That name is what senders see in the post box list, so pick one they will know."
+      "text": "A wooden box on a post, bound in wrought iron. Set one outside your house and other players can send you letters and parcels.$(br2)When you place it you are asked for a name. That name is what senders see in the post box list, so pick one they will know. To rename it later, $(item)sneak and use$() it with an empty hand. Only the owner can."
     },
     {
       "type": "patchouli:crafting",

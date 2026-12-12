@@ -13,7 +13,7 @@ import org.lwjgl.glfw.GLFW;
 
 import dev.travelboy.firmapost.FirmaPost;
 
-/** Small window with one text box, used to name a mailbox right after placing it. From Mighty Mail (MIT). */
+/** Small window with one text box, used to name a mailbox after placing it or to rename it. From Mighty Mail (MIT). */
 public class TextInputScreen extends Screen {
     private static final ResourceLocation WINDOW_SPRITE = FirmaPost.id("window");
     private static final int WIDTH = 160;
@@ -33,6 +33,11 @@ public class TextInputScreen extends Screen {
         this.callback = callback;
     }
 
+    /** Text the box starts with, such as the mailbox's current name. Call before the screen opens. */
+    public void setInitialValue(String value) {
+        this.input = value == null ? "" : value;
+    }
+
     @Override
     protected void init() {
         int x = (this.width - WIDTH) / 2;
@@ -48,6 +53,7 @@ public class TextInputScreen extends Screen {
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> this.onClose()).pos(x + 6, y + 45).size(half, 20).build());
         this.acceptButton = this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.accept()).pos(x + half + 10, y + 45).size(half, 20).build());
         this.editBox.setValue(this.input);
+        this.editBox.setHighlightPos(0); // an existing name starts selected, so typing replaces it
         this.acceptButton.active = !this.input.isBlank();
         this.setInitialFocus(this.editBox);
     }

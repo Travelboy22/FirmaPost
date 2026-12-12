@@ -6,7 +6,7 @@ Firma Post is a fork of [Mighty Mail](https://github.com/MrCrayfish/MightyMail) 
 
 ## How it works
 
-1. Craft a **mailbox** and place it outside your house. You are asked to name it; that is the name senders see.
+1. Craft a **mailbox** and place it outside your house. You are asked to name it; that is the name senders see. To rename it later, sneak and use it with an empty hand (owner only).
 2. Craft a **post box** and use it. The left side lists every mailbox in the world.
 3. Pick a mailbox, write a message, and put **paper** in the side slot: press send and a **letter** goes out.
 4. Or put up to six stacks in the parcel slots and **burlap cloth** in the side slot: they go out as a **parcel**, with the message as a note inside.

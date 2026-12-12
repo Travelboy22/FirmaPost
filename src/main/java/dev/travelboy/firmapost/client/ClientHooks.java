@@ -14,6 +14,10 @@ public final class ClientHooks {
         ClientImpl.openMailboxNameScreen(pos);
     }
 
+    public static void openMailboxRenameScreen(BlockPos pos, String current) {
+        ClientImpl.openMailboxRenameScreen(pos, current);
+    }
+
     public static void openLetterScreen(MailInfo info) {
         ClientImpl.openLetterScreen(info);
     }

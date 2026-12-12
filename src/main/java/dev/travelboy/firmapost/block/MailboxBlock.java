@@ -30,6 +30,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import dev.travelboy.firmapost.FirmaPost;
@@ -38,11 +39,12 @@ import dev.travelboy.firmapost.blockentity.MailboxBlockEntity;
 import dev.travelboy.firmapost.client.ClientHooks;
 import dev.travelboy.firmapost.mail.DeliveryService;
 import dev.travelboy.firmapost.mail.Mailbox;
+import dev.travelboy.firmapost.network.FPNetwork;
 
 /**
  * A mailbox on a log post: receives letters and parcels. {@code has_mail} raises the copper flag on its side when
  * mail arrives and drops it when the owner opens the box. Placing one registers it with the {@link DeliveryService}
- * and opens the naming screen for the placer. From Mighty Mail by MrCrayfish (MIT), new model and shape.
+ * and opens the naming screen for the placer; the owner can shift-click it with an empty hand to rename it. From Mighty Mail by MrCrayfish (MIT), new model and shape.
  */
 public class MailboxBlock extends RotatedBlock {
     private static final MapCodec<MailboxBlock> CODEC = simpleCodec(MailboxBlock::new);
@@ -150,6 +152,18 @@ public class MailboxBlock extends RotatedBlock {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MailboxBlockEntity be) {
             if (!DeliveryService.isDeliverableDimension(level)) {
                 ((ServerPlayer) player).sendSystemMessage(Component.translatable(FirmaPost.key("gui", "invalid_mailbox")), true);
+                return InteractionResult.SUCCESS;
+            }
+            if (player.isShiftKeyDown()) {
+                // Shift-click with an empty hand: the owner renames the box.
+                DeliveryService.get(((ServerLevel) level).getServer()).ifPresent(service -> {
+                    Optional<String> current = service.startRename(player, level, pos);
+                    if (current.isPresent()) {
+                        PacketDistributor.sendToPlayer((ServerPlayer) player, new FPNetwork.OpenRename(pos, current.get()));
+                    } else {
+                        ((ServerPlayer) player).sendSystemMessage(Component.translatable(FirmaPost.key("gui", "not_your_mailbox")), true);
+                    }
+                });
                 return InteractionResult.SUCCESS;
             }
             if (state.getValue(HAS_MAIL)) level.setBlock(pos, state.setValue(HAS_MAIL, false), Block.UPDATE_ALL);

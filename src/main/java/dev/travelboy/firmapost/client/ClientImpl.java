@@ -33,6 +33,14 @@ public final class ClientImpl {
             name -> PacketDistributor.sendToServer(new FPNetwork.NameMailbox(pos, name))));
     }
 
+    static void openMailboxRenameScreen(BlockPos pos, String current) {
+        TextInputScreen screen = new TextInputScreen(Component.translatable(FirmaPost.key("gui", "rename_mailbox")),
+            Component.translatable(FirmaPost.key("gui", "name_mailbox_hint")), Mailbox.MAX_NAME_LENGTH,
+            name -> PacketDistributor.sendToServer(new FPNetwork.NameMailbox(pos, name)));
+        screen.setInitialValue(current);
+        Minecraft.getInstance().setScreen(screen);
+    }
+
     static void openLetterScreen(MailInfo info) {
         Minecraft.getInstance().setScreen(new LetterScreen(info));
     }

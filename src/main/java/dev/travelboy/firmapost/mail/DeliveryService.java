@@ -148,7 +148,20 @@ public class DeliveryService extends SavedData {
         this.pendingNames.put(player.getUUID(), Pair.of(level.dimension().location(), pos));
     }
 
-    /** Names a mailbox. Only its owner, only right after placing it, and at most {@link Mailbox#MAX_NAME_LENGTH} characters. */
+    /**
+     * Lets the owner rename the mailbox at {@code pos}: the next name they send for it is accepted. Returns the box's
+     * current name, or empty if there is no mailbox there or the player does not own it. An unowned box is claimed.
+     */
+    public Optional<String> startRename(Player player, Level level, BlockPos pos) {
+        return this.getMailboxAt(level, pos).flatMap(mailbox -> {
+            if (!mailbox.hasOwner()) mailbox.setOwner(player.getUUID());
+            if (!Objects.equals(mailbox.owner().getValue(), player.getUUID())) return Optional.empty();
+            this.markPendingName(player, level, pos);
+            return Optional.of(mailbox.getCustomName().orElse(""));
+        });
+    }
+
+    /** Names a mailbox. Only its owner, only right after placing it or shift-clicking it, and at most {@link Mailbox#MAX_NAME_LENGTH} characters. */
     public boolean renameMailbox(Player player, Level level, BlockPos pos, String name) {
         Pair<ResourceLocation, BlockPos> pending = this.pendingNames.remove(player.getUUID());
         return this.getMailboxAt(level, pos).map(mailbox -> {

@@ -17,7 +17,7 @@ import dev.travelboy.firmapost.mail.DeliveryResult;
 
 /**
  * Packets. Client to server: {@link SendMail} (the post box's send button) and {@link NameMailbox} (the naming
- * screen after placing a mailbox). Server to client: {@link SendResult} (the toast over the post box screen).
+ * screen after placing a mailbox, or after the owner shift-clicks it). Server to client: {@link SendResult} (the toast over the\n * post box screen) and {@link OpenRename} (opens the naming screen when the owner shift-clicks their mailbox).
  * Handlers run on the main thread.
  */
 public final class FPNetwork {
@@ -26,6 +26,7 @@ public final class FPNetwork {
         r.playToServer(SendMail.TYPE, SendMail.CODEC, (p, ctx) -> ServerHandler.sendMail(p, ctx.player()));
         r.playToServer(NameMailbox.TYPE, NameMailbox.CODEC, (p, ctx) -> ServerHandler.nameMailbox(p, ctx.player()));
         r.playToClient(SendResult.TYPE, SendResult.CODEC, (p, ctx) -> ClientHooks.showSendResult(p.result(), p.sent()));
+        r.playToClient(OpenRename.TYPE, OpenRename.CODEC, (p, ctx) -> ClientHooks.openMailboxRenameScreen(p.pos(), p.name()));
     }
 
     public record SendMail(UUID mailboxId, String message) implements CustomPacketPayload {
@@ -60,6 +61,18 @@ public final class FPNetwork {
 
         @Override
         public Type<SendResult> type() { return TYPE; }
+    }
+
+    /** Opens the naming screen for the mailbox at {@code pos}, filled in with its current {@code name}. */
+    public record OpenRename(BlockPos pos, String name) implements CustomPacketPayload {
+        public static final Type<OpenRename> TYPE = new Type<>(FirmaPost.id("open_rename"));
+        public static final StreamCodec<FriendlyByteBuf, OpenRename> CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, OpenRename::pos,
+            ByteBufCodecs.stringUtf8(64), OpenRename::name,
+            OpenRename::new);
+
+        @Override
+        public Type<OpenRename> type() { return TYPE; }
     }
 
     private FPNetwork() {}

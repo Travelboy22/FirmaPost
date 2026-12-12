@@ -215,6 +215,8 @@ lang = {
     "gui.firmapost.name_mailbox": "Name Your Mailbox",
     "gui.firmapost.name_mailbox_hint": "Name others will see",
     "gui.firmapost.rename_failed": "Could not name the mailbox",
+    "gui.firmapost.rename_mailbox": "Rename Your Mailbox",
+    "gui.firmapost.not_your_mailbox": "Only the owner can rename this mailbox",
     "gui.firmapost.mailboxes": "Mailboxes",
     "gui.firmapost.search": "Search...",
     "gui.firmapost.search_mailboxes": "Search mailboxes",

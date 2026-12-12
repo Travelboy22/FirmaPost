@@ -399,4 +399,30 @@ public class PostGameTests {
         h.assertFalse(FirmaPostAPI.sendToPlayer(h.getLevel().getServer(), UUID.randomUUID(), FirmaPostAPI.letter("x", null), 0), "no mailbox, not sent");
         h.succeedWhen(() -> h.assertTrue(mailbox.getItem(0).is(FPItems.PARCEL.get()), "parcel delivered; slot0=" + mailbox.getItem(0) + " queue=" + mailbox.getMailbox().queue().size() + " removed=" + mailbox.getMailbox().removed() + " boxes=" + FirmaPostAPI.mailboxesOf(h.getLevel().getServer(), owner).size()));
     }
+
+    @GameTest(template = T)
+    public static void ownerRenamesWithShiftClick(GameTestHelper h) {
+        MailboxBlockEntity mailbox = placeMailbox(h, MAILBOX);
+        ServerPlayer owner = player(h);
+        mailbox.getMailbox().setOwner(owner.getUUID());
+        mailbox.getMailbox().rename("Old Name");
+        DeliveryService service = DeliveryService.get(h.getLevel().getServer()).orElseThrow();
+        BlockPos abs = h.absolutePos(MAILBOX);
+
+        h.assertFalse(service.renameMailbox(owner, h.getLevel(), abs, "Sneaky"), "no rename without shift-click");
+        owner.containerMenu = owner.inventoryMenu; // the fake player is shared; an earlier test may have left a menu open
+        owner.setShiftKeyDown(true);
+        h.useBlock(MAILBOX, owner);
+        owner.setShiftKeyDown(false);
+        h.assertTrue(owner.containerMenu == owner.inventoryMenu, "shift-click does not open the box");
+        h.assertTrue(service.renameMailbox(owner, h.getLevel(), abs, "Villa Nova"), "owner renames after shift-click");
+        h.assertTrue(mailbox.getMailbox().getCustomName().orElse("").equals("Villa Nova"), "new name kept");
+        h.assertFalse(service.renameMailbox(owner, h.getLevel(), abs, "Again"), "one rename per shift-click");
+
+        ServerPlayer stranger = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "Stranger"));
+        h.assertTrue(service.startRename(stranger, h.getLevel(), abs).isEmpty(), "stranger may not rename");
+        h.assertFalse(service.renameMailbox(stranger, h.getLevel(), abs, "Mine Now"), "stranger rename refused");
+        h.assertTrue(mailbox.getMailbox().getCustomName().orElse("").equals("Villa Nova"), "name unchanged");
+        h.succeed();
+    }
 }
